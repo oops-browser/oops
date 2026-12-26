@@ -55,7 +55,7 @@ Alpha releases (`v*`) are prereleases; the in-app updater only picks up stable r
 
 ### Telemetry
 
-Official **release** builds send 6 anonymous technical/usage event types **by default (opt-out)** to an insert-only Supabase table — never URLs, searches, or personal info. Turn it off anytime in **Settings → Privacy & security → Data collection → Usage and technical data**. `debug` and `benchmark` builds always have telemetry and self-updates disabled. Details live in [SECURITY.md](SECURITY.md) and [supabase/README.md](supabase/README.md).
+Official **release** builds send 6 anonymous technical/usage event types **by default (opt-out)** to an insert-only Supabase table — never URLs, searches, or personal info. Turn it off anytime in **Settings → Privacy & security → Data collection → Usage and technical data**. `debug` and `benchmark` builds always have telemetry and self-updates disabled. Details live in [SECURITY.md](SECURITY.md).
 
 ## Status & limits
 
