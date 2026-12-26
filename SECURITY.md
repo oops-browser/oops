@@ -27,7 +27,7 @@ A way around any of these — leaking URLs, searches, or history into telemetry,
 
 - **Release telemetry is default-on (opt-out).** Sending the 6 allow-listed anonymous events described above until the user toggles it off is documented and intentional.
 - **The Supabase publishable/anon key is inside release APKs.** Client-injected keys can always be extracted from an APK. Security is enforced by Postgres RLS, column-level grants, and table CHECK constraints — not key secrecy.
-- **Direct-insert telemetry has no Edge Function or server-side rate limiter.** Abuse is bounded by CHECK constraints and the Supabase Free plan's $0 ceiling (see [supabase/README.md](supabase/README.md)).
+- **Direct-insert telemetry has no Edge Function or server-side rate limiter.** Abuse is bounded by `CHECK` constraints and the Supabase Free plan's $0 ceiling.
 - **`RECORD_AUDIO` and `DETECT_SCREEN_CAPTURE` are declared in the manifest.** They support site microphone access prompts and the optional private-browsing screenshot-blocking feature.
 - **Bundled third-party components:** Oops ships **Mozilla GeckoView**, modified **uBlock Origin** (`1.76.2`, GPL-3.0-only), and **Dark Reader** (`4.9.136`, MIT). Report upstream vulnerabilities directly to those projects unless the issue is in Oops's integration or modifications (for example, `core/browser/src/main/assets/ublock_origin/js/oops-bridge.js`).
 - **Early alpha rough edges:** Oops is actively evolving; not every screen or edge case has had a formal security audit. Real bugs still matter — please report them privately.

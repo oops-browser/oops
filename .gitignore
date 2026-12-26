@@ -59,10 +59,12 @@ __pycache__/
 .venv/
 venv/
 
-# Supabase local secrets / temp state
-supabase/.env*
-supabase/.temp/
+# Supabase backend & local state
+supabase/
 .supabase/
+
+# Local verification & QA tooling
+tools/
 
 # Local agent / user overrides
 *.local.md
