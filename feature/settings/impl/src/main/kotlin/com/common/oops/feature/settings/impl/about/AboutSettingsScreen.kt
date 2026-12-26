@@ -298,6 +298,8 @@ private fun AboutSettingsScreenPreview() {
         OopsBackground {
             AboutSettingsScreen(
                 versionLabel = "1.2.11 (96)",
+                installedVersionName = "1.2.11",
+                updateState = UpdateState.Idle,
                 onNavigateBack = {},
                 onContactTeam = {},
                 onOpenTermsAndPrivacy = {},

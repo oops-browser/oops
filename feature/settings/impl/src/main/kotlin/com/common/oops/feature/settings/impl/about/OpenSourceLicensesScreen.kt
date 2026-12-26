@@ -332,7 +332,7 @@ private fun OpenSourceLicenseDetailScreenPreview() {
             OpenSourceLicenseDetailScreen(
                 libraryName = "uBlock Origin (modified)",
                 description = "Modified copy of uBlock Origin 1.76.2 bundled as a GeckoView WebExtension under GPL-3.0-only.",
-                website = "https://github.com/Gemoed/oops/tree/main/core/browser/src/main/assets/ublock_origin",
+                website = "https://github.com/oops-browser/oops/tree/main/core/browser/src/main/assets/ublock_origin",
                 licenseText = """
                     GNU GENERAL PUBLIC LICENSE
                     Version 3, 29 June 2007

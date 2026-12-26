@@ -164,7 +164,7 @@ class AppUpdateRepositoryImplTest {
         digest: String? = null,
     ): String {
         val apkName = "$assetPrefix-$version-$abi.apk"
-        val apkUrl = "$baseUrl/Gemoed/oops/releases/download/android-v$version/$apkName"
+        val apkUrl = "$baseUrl/oops-browser/oops/releases/download/android-v$version/$apkName"
         val assets = buildList {
             if (includeApk) {
                 add(
@@ -198,7 +198,7 @@ class AppUpdateRepositoryImplTest {
                 "draft": $draft,
                 "prerelease": $prerelease,
                 "published_at": "2026-12-20T10:00:00Z",
-                "html_url": "https://github.com/Gemoed/oops/releases/tag/$tag",
+                "html_url": "https://github.com/oops-browser/oops/releases/tag/$tag",
                 "assets": [${assets.joinToString(",")}]
               }
             ]
@@ -222,7 +222,7 @@ class AppUpdateRepositoryImplTest {
         val serverState = ServerState()
         val server = LocalHttpServer { request ->
             when {
-                request.path.startsWith("/repos/Gemoed/oops/releases") ->
+                request.path.startsWith("/repos/oops-browser/oops/releases") ->
                     LocalHttpServer.HttpResponse(serverState.releasesStatus, serverState.releasesJson)
 
                 request.path.endsWith(".sha256") ->
@@ -242,7 +242,7 @@ class AppUpdateRepositoryImplTest {
         ).apply { apiBaseUrl = server.baseUrl }
         val runtimeConfig = AppUpdateRuntimeConfig(
             offered = offered,
-            repository = "Gemoed/oops",
+            repository = "oops-browser/oops",
             tagPrefix = "android-v",
             assetPrefix = "Oops",
             installedVersionName = installedVersion,
@@ -294,7 +294,7 @@ class AppUpdateRepositoryImplTest {
         apkUrl = "$baseUrl/Oops-1.2.0-arm64-v8a.apk",
         apkSizeBytes = 18L,
         sha256Hex = null,
-        releaseUrl = "https://github.com/Gemoed/oops/releases/tag/android-v1.2.0",
+        releaseUrl = "https://github.com/oops-browser/oops/releases/tag/android-v1.2.0",
         publishedAtEpochMs = 1L,
     )
 

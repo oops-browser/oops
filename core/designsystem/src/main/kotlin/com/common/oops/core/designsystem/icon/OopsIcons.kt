@@ -96,6 +96,9 @@ object OopsIcons {
     val DarkMode = R.drawable.core_designsystem_ic_dark_mode
 
     @DrawableRes
+    val Database = R.drawable.core_designsystem_ic_database
+
+    @DrawableRes
     val Delete = R.drawable.core_designsystem_ic_delete
 
     @DrawableRes
@@ -112,6 +115,9 @@ object OopsIcons {
 
     @DrawableRes
     val Download = R.drawable.core_designsystem_ic_download
+
+    @DrawableRes
+    val DownloadForOffline = R.drawable.core_designsystem_ic_download_for_offline
 
     @DrawableRes
     val Draft = R.drawable.core_designsystem_ic_draft

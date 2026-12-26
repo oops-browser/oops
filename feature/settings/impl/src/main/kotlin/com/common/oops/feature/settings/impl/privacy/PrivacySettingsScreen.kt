@@ -62,6 +62,7 @@ internal fun PrivacySettingsRoute(
         onToggleCookieBanners = viewModel::onToggleCookieBanners,
         onToggleGlobalPrivacyControl = viewModel::onToggleGlobalPrivacyControl,
         onToggleBlockPrivateScreenshots = viewModel::onToggleBlockPrivateScreenshots,
+        onToggleShareUsageData = viewModel::onToggleShareUsageData,
         modifier = modifier,
     )
 }
@@ -77,6 +78,7 @@ internal fun PrivacySettingsScreen(
     onToggleCookieBanners: (Boolean) -> Unit = {},
     onToggleGlobalPrivacyControl: (Boolean) -> Unit = {},
     onToggleBlockPrivateScreenshots: (Boolean) -> Unit = {},
+    onToggleShareUsageData: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     SettingsSubPageScaffold(
@@ -151,7 +153,7 @@ internal fun PrivacySettingsScreen(
             ) {
                 SegmentedListItem(
                     onClick = { onToggleCookieBanners(!slice.rejectCookieBannersEnabled) },
-                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 3),
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                     colors = itemColors,
                     contentPadding = SettingsSegmentedContentPadding,
                     supportingContent = {
@@ -169,7 +171,7 @@ internal fun PrivacySettingsScreen(
 
                 SegmentedListItem(
                     onClick = { onToggleGlobalPrivacyControl(!slice.globalPrivacyControlEnabled) },
-                    shapes = ListItemDefaults.segmentedShapes(index = 1, count = 3),
+                    shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
                     colors = itemColors,
                     contentPadding = SettingsSegmentedContentPadding,
                     supportingContent = {
@@ -184,10 +186,14 @@ internal fun PrivacySettingsScreen(
                 ) {
                     Text(text = stringResource(R.string.feature_settings_impl_gpc_title))
                 }
+            }
 
+            SettingsSectionGroup(
+                title = stringResource(R.string.feature_settings_impl_privacy_subsection_private_browsing),
+            ) {
                 SegmentedListItem(
                     onClick = { onToggleBlockPrivateScreenshots(!slice.blockPrivateScreenshotsEnabled) },
-                    shapes = ListItemDefaults.segmentedShapes(index = 2, count = 3),
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                     colors = itemColors,
                     contentPadding = SettingsSegmentedContentPadding,
                     supportingContent = {
@@ -205,6 +211,36 @@ internal fun PrivacySettingsScreen(
                     },
                 ) {
                     Text(text = stringResource(R.string.feature_settings_impl_block_private_screenshots))
+                }
+            }
+
+            SettingsSectionGroup(
+                title = stringResource(R.string.feature_settings_impl_data_collection_title),
+            ) {
+                SegmentedListItem(
+                    onClick = { onToggleShareUsageData(!slice.shareUsageDataEnabled) },
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+                    colors = itemColors,
+                    contentPadding = SettingsSegmentedContentPadding,
+                    supportingContent = {
+                        Text(
+                            text = stringResource(
+                                R.string.feature_settings_impl_data_collection_usage_data_description,
+                            ),
+                        )
+                    },
+                    trailingContent = {
+                        SettingsSwitch(
+                            checked = slice.shareUsageDataEnabled,
+                            onCheckedChange = onToggleShareUsageData,
+                        )
+                    },
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.feature_settings_impl_data_collection_usage_data_title,
+                        ),
+                    )
                 }
             }
         }

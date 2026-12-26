@@ -104,17 +104,17 @@ class GithubReleaseNetworkDataSourceTest {
             "draft": false,
             "prerelease": false,
             "published_at": "2026-12-20T10:00:00Z",
-            "html_url": "https://github.com/Gemoed/oops/releases/tag/android-v1.2.0",
+            "html_url": "https://github.com/oops-browser/oops/releases/tag/android-v1.2.0",
             "assets": [
               {
                 "name": "Oops-1.2.0-arm64-v8a.apk",
-                "browser_download_url": "https://github.com/Gemoed/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk",
+                "browser_download_url": "https://github.com/oops-browser/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk",
                 "size": 123456,
                 "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               },
               {
                 "name": "Oops-1.2.0-arm64-v8a.apk.sha256",
-                "browser_download_url": "https://github.com/Gemoed/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk.sha256",
+                "browser_download_url": "https://github.com/oops-browser/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk.sha256",
                 "size": 64
               }
             ]
@@ -126,14 +126,14 @@ class GithubReleaseNetworkDataSourceTest {
     fun `sends anonymous GitHub API request with required headers and parses releases`() = runTest {
         SingleResponseServer(200, fixtureReleases).use { server ->
             val dataSource = newDataSource(server.port)
-            val result = dataSource.fetchReleases("Gemoed/oops", "Oops-Android/1.0.0")
+            val result = dataSource.fetchReleases("oops-browser/oops", "Oops-Android/1.0.0")
             assertTrue(result is GithubReleasesResult.Success)
             val release = result.releases.single()
             assertEquals("android-v1.2.0", release.tagName)
             assertEquals("1.2.0", release.versionName)
             assertFalse(release.isDraft)
             assertFalse(release.isPrerelease)
-            assertEquals("https://github.com/Gemoed/oops/releases/tag/android-v1.2.0", release.htmlUrl)
+            assertEquals("https://github.com/oops-browser/oops/releases/tag/android-v1.2.0", release.htmlUrl)
             assertEquals(
                 java.time.Instant.parse("2026-12-20T10:00:00Z").toEpochMilli(),
                 release.publishedAtEpochMs,
@@ -149,7 +149,7 @@ class GithubReleaseNetworkDataSourceTest {
 
             val requestLines = server.capturedRequestLines
             assertTrue(requestLines.isNotEmpty())
-            assertEquals("GET /repos/Gemoed/oops/releases?per_page=100 HTTP/1.1", requestLines.first())
+            assertEquals("GET /repos/oops-browser/oops/releases?per_page=100 HTTP/1.1", requestLines.first())
             val headers = requestLines.drop(1).associate { line ->
                 val index = line.indexOf(':')
                 line.substring(0, index).trim().lowercase() to line.substring(index + 1).trim()
@@ -166,25 +166,25 @@ class GithubReleaseNetworkDataSourceTest {
         SingleResponseServer(403, "{}").use { server ->
             assertEquals(
                 GithubReleasesResult.Failure(UpdateError.RATE_LIMITED),
-                newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+                newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
             )
         }
         SingleResponseServer(429, "{}").use { server ->
             assertEquals(
                 GithubReleasesResult.Failure(UpdateError.RATE_LIMITED),
-                newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+                newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
             )
         }
         SingleResponseServer(503, "{}").use { server ->
             assertEquals(
                 GithubReleasesResult.Failure(UpdateError.SERVER_ERROR),
-                newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+                newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
             )
         }
         SingleResponseServer(404, "{}").use { server ->
             assertEquals(
                 GithubReleasesResult.Failure(UpdateError.SERVER_ERROR),
-                newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+                newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
             )
         }
     }
@@ -194,32 +194,32 @@ class GithubReleaseNetworkDataSourceTest {
         SingleResponseServer(200, "not-json").use { server ->
             assertEquals(
                 GithubReleasesResult.Failure(UpdateError.MALFORMED_METADATA),
-                newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+                newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
             )
         }
         SingleResponseServer(200, """[{"draft":false}]""").use { server ->
             assertEquals(
                 GithubReleasesResult.Failure(UpdateError.MALFORMED_METADATA),
-                newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+                newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
             )
         }
         SingleResponseServer(200, "[]", closeWithoutResponse = true).use { server ->
             assertEquals(
                 GithubReleasesResult.Failure(UpdateError.OFFLINE),
-                newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+                newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
             )
         }
         val closedPort = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
         assertEquals(
             GithubReleasesResult.Failure(UpdateError.OFFLINE),
-            newDataSource(closedPort).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0"),
+            newDataSource(closedPort).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0"),
         )
     }
 
     @Test
     fun `empty release list parses successfully`() = runTest {
         SingleResponseServer(200, "[]").use { server ->
-            val result = newDataSource(server.port).fetchReleases("Gemoed/oops", "Oops-Android/1.0.0")
+            val result = newDataSource(server.port).fetchReleases("oops-browser/oops", "Oops-Android/1.0.0")
             assertNotNull(result as? GithubReleasesResult.Success)
             assertTrue(result.releases.isEmpty())
         }

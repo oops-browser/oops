@@ -96,7 +96,7 @@ class OpenSourceLicensesRepositoryTest {
                   "artifactVersion": "1.76.2",
                   "name": "uBlock Origin (modified)",
                   "description": "Modified copy under GPL-3.0-only.",
-                  "website": "https://github.com/Gemoed/oops/tree/main/core/browser/src/main/assets/ublock_origin",
+                  "website": "https://github.com/oops-browser/oops/tree/main/core/browser/src/main/assets/ublock_origin",
                   "developers": [],
                   "licenses": ["GPL-3.0-only"]
                 }
@@ -124,7 +124,7 @@ class OpenSourceLicensesRepositoryTest {
         assertEquals("uBlock Origin (modified)", detail.name)
         assertEquals("Modified copy under GPL-3.0-only.", detail.description)
         assertEquals(
-            "https://github.com/Gemoed/oops/tree/main/core/browser/src/main/assets/ublock_origin",
+            "https://github.com/oops-browser/oops/tree/main/core/browser/src/main/assets/ublock_origin",
             detail.website,
         )
         assertEquals("GNU GENERAL PUBLIC LICENSE Version 3", detail.licenseText)

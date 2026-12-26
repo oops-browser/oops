@@ -26,6 +26,7 @@ plugins {
     alias(libs.plugins.oops.android.application.compose)
     alias(libs.plugins.oops.hilt)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.secrets)
     alias(libs.plugins.aboutlibraries.android)
 }
 
@@ -36,18 +37,31 @@ val localProperties = Properties().apply {
     }
 }
 
-fun resolveOfficialConfigValue(
-    propertyName: String,
-    localProperties: Properties,
-    gradleValue: String?,
-    envValue: String?,
-): String = gradleValue
-    ?.trim()
-    ?.takeIf { it.isNotEmpty() }
-    ?: envValue
-        ?.trim()
-        ?.takeIf { it.isNotEmpty() }
-    ?: localProperties.getProperty(propertyName).orEmpty().trim()
+fun loadSecretProperties(fileName: String): Properties? {
+    val file = rootProject.file(fileName)
+    return if (file.isFile) {
+        Properties().apply { file.inputStream().use(::load) }
+    } else {
+        null
+    }
+}
+
+val defaultSecrets = loadSecretProperties("local.defaults.properties")
+val localSecrets = loadSecretProperties("secrets.properties")
+
+/**
+ * Mirrors the Secrets Gradle Plugin's merge order (default -> secrets -> build-type file)
+ * so release validation checks the exact values the plugin injects into BuildConfig.
+ */
+fun resolveSecretValue(propertyName: String, buildType: String? = null): String {
+    val merged = Properties()
+    defaultSecrets?.let { merged.putAll(it) }
+    localSecrets?.let { merged.putAll(it) }
+    if (buildType != null) {
+        loadSecretProperties("$buildType.properties")?.let { merged.putAll(it) }
+    }
+    return merged.getProperty(propertyName).orEmpty().trim()
+}
 
 fun isPlaceholderOrLoopbackHost(host: String): Boolean {
     val normalized = host.trimStart('[').trimEnd(']').trimEnd('.').lowercase(Locale.ROOT)
@@ -55,6 +69,7 @@ fun isPlaceholderOrLoopbackHost(host: String): Boolean {
     if (normalized == "example.com" || normalized.endsWith(".example.com")) return true
     if (normalized == "example.org" || normalized.endsWith(".example.org")) return true
     if (normalized == "example.net" || normalized.endsWith(".example.net")) return true
+    if (normalized == "example.invalid" || normalized.endsWith(".invalid")) return true
     if (normalized == "0.0.0.0" || normalized.startsWith("127.")) return true
     if (normalized == "::1" || normalized == "0:0:0:0:0:0:0:1") return true
     return false
@@ -64,18 +79,17 @@ fun validateTermsPrivacyUrl(rawValue: String): String {
     val value = rawValue.trim()
     if (value.isEmpty()) {
         throw GradleException(
-            "Missing required Gradle property 'oops.termsPrivacyUrl'. Set the official Oops-hosted " +
-                "Terms & Privacy https URL via -Poops.termsPrivacyUrl=..., ~/.gradle/gradle.properties, " +
-                "local.properties (local dev), or OOPS_TERMS_PRIVACY_URL.",
+            "Missing 'TERMS_PRIVACY_URL' in secrets.properties/local.defaults.properties. " +
+                "Set the official Oops-hosted Terms & Privacy https URL.",
         )
     }
     val uri = runCatching { URI(value) }.getOrNull()
         ?: throw GradleException(
-            "Invalid 'oops.termsPrivacyUrl' value '$value': expected an absolute https URL.",
+            "Invalid 'TERMS_PRIVACY_URL' value '$value': expected an absolute https URL.",
         )
     if (!uri.isAbsolute || !uri.scheme.equals("https", ignoreCase = true)) {
         throw GradleException(
-            "Invalid 'oops.termsPrivacyUrl' value '$value': expected an absolute https URL.",
+            "Invalid 'TERMS_PRIVACY_URL' value '$value': expected an absolute https URL.",
         )
     }
     val host = uri.host
@@ -86,12 +100,12 @@ fun validateTermsPrivacyUrl(rawValue: String): String {
         ?.lowercase(Locale.ROOT)
     if (host.isNullOrBlank()) {
         throw GradleException(
-            "Invalid 'oops.termsPrivacyUrl' value '$value': expected an absolute https URL with a host.",
+            "Invalid 'TERMS_PRIVACY_URL' value '$value': expected an absolute https URL with a host.",
         )
     }
     if (isPlaceholderOrLoopbackHost(host)) {
         throw GradleException(
-            "Invalid 'oops.termsPrivacyUrl' value '$value': placeholder and loopback hosts are not allowed. " +
+            "Invalid 'TERMS_PRIVACY_URL' value '$value': placeholder and loopback hosts are not allowed. " +
                 "Set the official Oops-hosted Terms & Privacy URL.",
         )
     }
@@ -102,9 +116,8 @@ fun validateContactTeamEmail(rawValue: String): String {
     val value = rawValue.trim()
     if (value.isEmpty()) {
         throw GradleException(
-            "Missing required Gradle property 'oops.contactTeamEmail'. Set the official Oops team " +
-                "contact email via -Poops.contactTeamEmail=..., ~/.gradle/gradle.properties, " +
-                "local.properties (local dev), or OOPS_CONTACT_TEAM_EMAIL.",
+            "Missing 'CONTACT_TEAM_EMAIL' in secrets.properties/local.defaults.properties. " +
+                "Set the official Oops team contact email.",
         )
     }
     val emailRegex = Regex(
@@ -118,13 +131,13 @@ fun validateContactTeamEmail(rawValue: String): String {
         !localPart.contains("..")
     if (!emailRegex.matches(value) || !validLocalPart) {
         throw GradleException(
-            "Invalid 'oops.contactTeamEmail' value '$value': expected a syntactically valid email address.",
+            "Invalid 'CONTACT_TEAM_EMAIL' value '$value': expected a syntactically valid email address.",
         )
     }
     val domain = value.substringAfter('@').lowercase(Locale.ROOT)
     if (isPlaceholderOrLoopbackHost(domain)) {
         throw GradleException(
-            "Invalid 'oops.contactTeamEmail' value '$value': placeholder and loopback domains are not allowed. " +
+            "Invalid 'CONTACT_TEAM_EMAIL' value '$value': placeholder and loopback domains are not allowed. " +
                 "Set the official Oops team contact email.",
         )
     }
@@ -135,18 +148,17 @@ fun validateTelemetryIngestUrl(rawValue: String): String {
     val value = rawValue.trim()
     if (value.isEmpty()) {
         throw GradleException(
-            "Missing required Gradle property 'oops.telemetryUrl' for release builds. Set the " +
-                "telemetry Supabase project https URL via -Poops.telemetryUrl=..., " +
-                "~/.gradle/gradle.properties, local.properties, or OOPS_TELEMETRY_URL.",
+            "Missing 'TELEMETRY_INGEST_URL' for release builds. Set the telemetry " +
+                "Supabase project https URL in secrets.properties.",
         )
     }
     val uri = runCatching { URI(value) }.getOrNull()
         ?: throw GradleException(
-            "Invalid 'oops.telemetryUrl' value '$value': expected an absolute https URL.",
+            "Invalid 'TELEMETRY_INGEST_URL' value '$value': expected an absolute https URL.",
         )
     if (!uri.isAbsolute || !uri.scheme.equals("https", ignoreCase = true)) {
         throw GradleException(
-            "Invalid 'oops.telemetryUrl' value '$value': expected an absolute https URL.",
+            "Invalid 'TELEMETRY_INGEST_URL' value '$value': expected an absolute https URL.",
         )
     }
     val host = uri.host
@@ -157,12 +169,12 @@ fun validateTelemetryIngestUrl(rawValue: String): String {
         ?.lowercase(Locale.ROOT)
     if (host.isNullOrBlank()) {
         throw GradleException(
-            "Invalid 'oops.telemetryUrl' value '$value': expected an absolute https URL with a host.",
+            "Invalid 'TELEMETRY_INGEST_URL' value '$value': expected an absolute https URL with a host.",
         )
     }
     if (isPlaceholderOrLoopbackHost(host)) {
         throw GradleException(
-            "Invalid 'oops.telemetryUrl' value '$value': placeholder and loopback hosts are not allowed.",
+            "Invalid 'TELEMETRY_INGEST_URL' value '$value': placeholder and loopback hosts are not allowed.",
         )
     }
     return value.trimEnd('/')
@@ -172,19 +184,21 @@ fun validateTelemetryIngestKey(rawValue: String): String {
     val value = rawValue.trim()
     if (value.isEmpty()) {
         throw GradleException(
-            "Missing required Gradle property 'oops.telemetryKey' for release builds. Set the " +
-                "Supabase publishable/anon key for the telemetry project via " +
-                "-Poops.telemetryKey=..., local.properties, or OOPS_TELEMETRY_KEY. Never use a " +
-                "service-role or secret key.",
+            "Missing 'TELEMETRY_INGEST_KEY' for release builds. Set the Supabase " +
+                "publishable/anon key in secrets.properties. Never use a service-role or secret key.",
         )
     }
-    if (value.startsWith("sb_secret_", ignoreCase = true) ||
+    if (value.equals("DEFAULT_API_KEY", ignoreCase = true) ||
+        value.startsWith("sb_secret_", ignoreCase = true) ||
         value.contains("service_role", ignoreCase = true) ||
         value.contains("placeholder", ignoreCase = true) ||
-        value.contains("your_", ignoreCase = true)
+        value.contains("publishable-key", ignoreCase = true) ||
+        value.contains("your_", ignoreCase = true) ||
+        value.contains('<') ||
+        value.contains('>')
     ) {
         throw GradleException(
-            "Invalid 'oops.telemetryKey': only the Supabase publishable/anon key is allowed; " +
+            "Invalid 'TELEMETRY_INGEST_KEY': only the Supabase publishable/anon key is allowed; " +
                 "service-role/secret keys and placeholders are rejected.",
         )
     }
@@ -195,7 +209,7 @@ fun validateTelemetryIngestKey(rawValue: String): String {
         }.getOrNull()
         if (decodedPayload != null && decodedPayload.contains("\"role\":\"service_role\"")) {
             throw GradleException(
-                "Invalid 'oops.telemetryKey': the JWT payload has role service_role; only the " +
+                "Invalid 'TELEMETRY_INGEST_KEY': the JWT payload has role service_role; only the " +
                     "publishable/anon key is allowed.",
             )
         }
@@ -208,7 +222,7 @@ fun validateTelemetryEnvironment(rawValue: String): String {
     val allowed = setOf("dev", "test", "production")
     if (value !in allowed) {
         throw GradleException(
-            "Invalid 'oops.telemetryEnvironment' value '$rawValue': expected one of $allowed.",
+            "Invalid 'TELEMETRY_ENVIRONMENT' value '$rawValue': expected one of $allowed.",
         )
     }
     return value
@@ -225,14 +239,14 @@ fun parseBooleanFlag(name: String, rawValue: String, default: Boolean): Boolean 
 }
 
 fun validateUpdateRepository(rawValue: String): String {
-    val value = rawValue.trim().ifBlank { "Gemoed/oops" }
+    val value = rawValue.trim().ifBlank { "oops-browser/oops" }
     val repositoryRegex = Regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
     if (!repositoryRegex.matches(value) ||
         value.contains("example", ignoreCase = true) ||
         value.contains("placeholder", ignoreCase = true)
     ) {
         throw GradleException(
-            "Invalid 'oops.updateRepository' value '$rawValue': expected an owner/repo pair.",
+            "Invalid 'APP_UPDATE_REPOSITORY' value '$rawValue': expected an owner/repo pair.",
         )
     }
     return value
@@ -246,12 +260,15 @@ fun validateNonBlankConfig(name: String, rawValue: String, default: String): Str
     return value
 }
 
-fun resolveBuildConfigValue(propertyName: String, envName: String): String = resolveOfficialConfigValue(
-    propertyName = propertyName,
-    localProperties = localProperties,
-    gradleValue = providers.gradleProperty(propertyName).getOrNull(),
-    envValue = providers.environmentVariable(envName).getOrNull(),
-)
+fun resolveSelfUpdateEnabledValue(): String = providers.gradleProperty("oops.selfUpdateEnabled")
+    .getOrNull()
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?: providers.environmentVariable("OOPS_SELF_UPDATE_ENABLED")
+        .getOrNull()
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+    ?: localProperties.getProperty("oops.selfUpdateEnabled").orEmpty().trim()
 
 val releaseConfigRequested = gradle.startParameter.taskNames.any { taskName ->
     val normalized = taskName.substringAfterLast(':').lowercase(Locale.ROOT)
@@ -261,69 +278,32 @@ val releaseConfigRequested = gradle.startParameter.taskNames.any { taskName ->
         normalized == "package" ||
         normalized == "install"
 }
-val rawTelemetryUrl = resolveBuildConfigValue("oops.telemetryUrl", "OOPS_TELEMETRY_URL")
-val rawTelemetryKey = resolveBuildConfigValue("oops.telemetryKey", "OOPS_TELEMETRY_KEY")
-val rawTelemetryEnvironment = resolveBuildConfigValue("oops.telemetryEnvironment", "OOPS_TELEMETRY_ENVIRONMENT")
-val rawSelfUpdateEnabled = resolveBuildConfigValue("oops.selfUpdateEnabled", "OOPS_SELF_UPDATE_ENABLED")
-val rawUpdateRepository = resolveBuildConfigValue("oops.updateRepository", "OOPS_UPDATE_REPOSITORY")
-val rawUpdateTagPrefix = resolveBuildConfigValue("oops.updateTagPrefix", "OOPS_UPDATE_TAG_PREFIX")
-val rawUpdateAssetPrefix = resolveBuildConfigValue("oops.updateAssetPrefix", "OOPS_UPDATE_ASSET_PREFIX")
+val validationBuildType = if (releaseConfigRequested) "release" else null
 
-val releaseTelemetryUrl = if (releaseConfigRequested) {
-    validateTelemetryIngestUrl(rawTelemetryUrl)
-} else {
-    rawTelemetryUrl.trim()
-}
-val releaseTelemetryKey = if (releaseConfigRequested) {
-    validateTelemetryIngestKey(rawTelemetryKey)
-} else {
-    rawTelemetryKey.trim()
-}
-val releaseTelemetryEnvironment = if (releaseConfigRequested) {
-    validateTelemetryEnvironment(rawTelemetryEnvironment)
-} else {
-    rawTelemetryEnvironment.trim().ifBlank { "production" }
+if (releaseConfigRequested) {
+    validateTelemetryIngestUrl(resolveSecretValue("TELEMETRY_INGEST_URL", validationBuildType))
+    validateTelemetryIngestKey(resolveSecretValue("TELEMETRY_INGEST_KEY", validationBuildType))
+    validateTelemetryEnvironment(resolveSecretValue("TELEMETRY_ENVIRONMENT", validationBuildType))
+    validateUpdateRepository(resolveSecretValue("APP_UPDATE_REPOSITORY", validationBuildType))
+    validateNonBlankConfig(
+        "APP_UPDATE_TAG_PREFIX",
+        resolveSecretValue("APP_UPDATE_TAG_PREFIX", validationBuildType),
+        "android-v",
+    )
+    validateNonBlankConfig(
+        "APP_UPDATE_ASSET_PREFIX",
+        resolveSecretValue("APP_UPDATE_ASSET_PREFIX", validationBuildType),
+        "Oops",
+    )
 }
 val releaseSelfUpdateEnabled = if (releaseConfigRequested) {
-    parseBooleanFlag("oops.selfUpdateEnabled", rawSelfUpdateEnabled, true)
+    parseBooleanFlag("oops.selfUpdateEnabled", resolveSelfUpdateEnabledValue(), true)
 } else {
     false
 }
-val releaseUpdateRepository = if (releaseConfigRequested) {
-    validateUpdateRepository(rawUpdateRepository)
-} else {
-    rawUpdateRepository.trim().ifBlank { "Gemoed/oops" }
-}
-val releaseUpdateTagPrefix = if (releaseConfigRequested) {
-    validateNonBlankConfig("oops.updateTagPrefix", rawUpdateTagPrefix, "android-v")
-} else {
-    rawUpdateTagPrefix.trim().ifBlank { "android-v" }
-}
-val releaseUpdateAssetPrefix = if (releaseConfigRequested) {
-    validateNonBlankConfig("oops.updateAssetPrefix", rawUpdateAssetPrefix, "Oops")
-} else {
-    rawUpdateAssetPrefix.trim().ifBlank { "Oops" }
-}
 
-val officialTermsPrivacyUrl = validateTermsPrivacyUrl(
-    resolveOfficialConfigValue(
-        propertyName = "oops.termsPrivacyUrl",
-        localProperties = localProperties,
-        gradleValue = providers.gradleProperty("oops.termsPrivacyUrl").getOrNull(),
-        envValue = providers.environmentVariable("OOPS_TERMS_PRIVACY_URL").getOrNull(),
-    ),
-)
-val officialContactTeamEmail = validateContactTeamEmail(
-    resolveOfficialConfigValue(
-        propertyName = "oops.contactTeamEmail",
-        localProperties = localProperties,
-        gradleValue = providers.gradleProperty("oops.contactTeamEmail").getOrNull(),
-        envValue = providers.environmentVariable("OOPS_CONTACT_TEAM_EMAIL").getOrNull(),
-    ),
-)
-
-fun escapeForBuildConfig(value: String): String =
-    value.replace("\\", "\\\\").replace("\"", "\\\"")
+validateTermsPrivacyUrl(resolveSecretValue("TERMS_PRIVACY_URL", validationBuildType))
+validateContactTeamEmail(resolveSecretValue("CONTACT_TEAM_EMAIL", validationBuildType))
 
 android {
     namespace = "com.common.oops"
@@ -335,75 +315,45 @@ android {
     defaultConfig {
         applicationId = "com.common.oops"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.1.0-alpha.1"
 
         testInstrumentationRunner = "com.common.oops.core.testing.OopsTestRunner"
+    }
 
-        buildConfigField(
-            "String",
-            "TERMS_PRIVACY_URL",
-            "\"${escapeForBuildConfig(officialTermsPrivacyUrl)}\"",
-        )
-        buildConfigField(
-            "String",
-            "CONTACT_TEAM_EMAIL",
-            "\"${escapeForBuildConfig(officialContactTeamEmail)}\"",
-        )
+    signingConfigs {
+        create("release") {
+            val releaseProps = loadSecretProperties("release.properties") ?: localProperties
+            val storePath = releaseProps.getProperty("key.store")?.trim().orEmpty()
+            if (storePath.isNotEmpty()) {
+                storeFile = rootProject.file(storePath)
+                storePassword = releaseProps.getProperty("key.store.password")?.trim()
+                keyAlias = releaseProps.getProperty("key.alias")?.trim()
+                keyPassword = releaseProps.getProperty("key.alias.password")?.trim()
+            }
+        }
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = OopsBuildType.DEBUG.applicationIdSuffix
             buildConfigField("boolean", "TELEMETRY_ENABLED", "false")
-            buildConfigField("String", "TELEMETRY_INGEST_URL", "\"\"")
-            buildConfigField("String", "TELEMETRY_INGEST_KEY", "\"\"")
-            buildConfigField("String", "TELEMETRY_ENVIRONMENT", "\"dev\"")
             buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
-            buildConfigField("String", "APP_UPDATE_REPOSITORY", "\"Gemoed/oops\"")
-            buildConfigField("String", "APP_UPDATE_TAG_PREFIX", "\"android-v\"")
-            buildConfigField("String", "APP_UPDATE_ASSET_PREFIX", "\"Oops\"")
             buildConfigField("String", "BUILD_TYPE_NAME", "\"debug\"")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             applicationIdSuffix = OopsBuildType.RELEASE.applicationIdSuffix
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile?.exists() == true) {
+                signingConfig = releaseSigning
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
             buildConfigField("boolean", "TELEMETRY_ENABLED", "true")
-            buildConfigField(
-                "String",
-                "TELEMETRY_INGEST_URL",
-                "\"${escapeForBuildConfig(releaseTelemetryUrl)}\"",
-            )
-            buildConfigField(
-                "String",
-                "TELEMETRY_INGEST_KEY",
-                "\"${escapeForBuildConfig(releaseTelemetryKey)}\"",
-            )
-            buildConfigField(
-                "String",
-                "TELEMETRY_ENVIRONMENT",
-                "\"${escapeForBuildConfig(releaseTelemetryEnvironment)}\"",
-            )
             buildConfigField("boolean", "SELF_UPDATE_ENABLED", releaseSelfUpdateEnabled.toString())
-            buildConfigField(
-                "String",
-                "APP_UPDATE_REPOSITORY",
-                "\"${escapeForBuildConfig(releaseUpdateRepository)}\"",
-            )
-            buildConfigField(
-                "String",
-                "APP_UPDATE_TAG_PREFIX",
-                "\"${escapeForBuildConfig(releaseUpdateTagPrefix)}\"",
-            )
-            buildConfigField(
-                "String",
-                "APP_UPDATE_ASSET_PREFIX",
-                "\"${escapeForBuildConfig(releaseUpdateAssetPrefix)}\"",
-            )
             buildConfigField("String", "BUILD_TYPE_NAME", "\"release\"")
         }
         create("benchmark") {
@@ -411,9 +361,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             buildConfigField("boolean", "TELEMETRY_ENABLED", "false")
-            buildConfigField("String", "TELEMETRY_INGEST_URL", "\"\"")
-            buildConfigField("String", "TELEMETRY_INGEST_KEY", "\"\"")
-            buildConfigField("String", "TELEMETRY_ENVIRONMENT", "\"test\"")
             buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
             buildConfigField("String", "BUILD_TYPE_NAME", "\"benchmark\"")
         }
@@ -457,6 +404,11 @@ android {
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+secrets {
+    propertiesFileName = "secrets.properties"
+    defaultPropertiesFileName = "local.defaults.properties"
 }
 
 aboutLibraries {

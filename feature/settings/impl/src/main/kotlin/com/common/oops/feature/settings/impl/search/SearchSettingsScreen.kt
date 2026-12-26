@@ -207,7 +207,7 @@ internal fun SearchSettingsScreen(
             ) {
                 SegmentedListItem(
                     onClick = { onToggleBangsEnabled(!slice.bangsEnabled) },
-                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 3),
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                     colors = itemColors,
                     contentPadding = SettingsSegmentedContentPadding,
                     supportingContent = {
@@ -229,7 +229,7 @@ internal fun SearchSettingsScreen(
 
                 SegmentedListItem(
                     onClick = { onToggleAutocompleteUrls(!slice.autocompleteUrls) },
-                    shapes = ListItemDefaults.segmentedShapes(index = 1, count = 3),
+                    shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
                     colors = itemColors,
                     contentPadding = SettingsSegmentedContentPadding,
                     supportingContent = {
@@ -248,10 +248,14 @@ internal fun SearchSettingsScreen(
                 ) {
                     Text(text = stringResource(R.string.feature_settings_impl_autocomplete_urls))
                 }
+            }
 
+            SettingsSectionGroup(
+                title = stringResource(R.string.feature_settings_impl_address_bar_subsection_startup),
+            ) {
                 SegmentedListItem(
                     onClick = { onToggleAutoOpenKeyboardOnLaunch(!slice.autoOpenKeyboardOnLaunch) },
-                    shapes = ListItemDefaults.segmentedShapes(index = 2, count = 3),
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                     colors = itemColors,
                     contentPadding = SettingsSegmentedContentPadding,
                     supportingContent = {

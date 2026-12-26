@@ -43,6 +43,7 @@ protobuf = "4.36.2"
 protobufPlugin = "0.10.1"
 robolectric = "4.18.1"
 room = "2.8.5"
+secrets = "2.0.1"
 spotless = "8.12.0"
 truth = "1.4.5"
 turbine = "1.2.1"
@@ -136,6 +137,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 room = { id = "androidx.room", version.ref = "room" }
+secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secrets" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 
 # Plugins defined by this project

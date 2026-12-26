@@ -51,7 +51,7 @@ class AppUpdateVerifierTest {
         apkUrl = apkUrl,
         apkSizeBytes = 100L,
         sha256Hex = sha256Hex,
-        releaseUrl = "https://github.com/Gemoed/oops/releases/tag/android-v1.2.0",
+        releaseUrl = "https://github.com/oops-browser/oops/releases/tag/android-v1.2.0",
         publishedAtEpochMs = 1L,
     )
 
