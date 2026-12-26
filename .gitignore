@@ -29,6 +29,8 @@ report/
 
 # Local configuration & signing
 local.properties
+secrets.properties
+release.properties
 *.jks
 *.keystore
 
@@ -66,9 +68,8 @@ supabase/.temp/
 *.local.md
 *.local.json
 
-# Documentation, agent instructions, artifacts & Spec Kit
+# Local agent instructions, artifacts & Spec Kit
 AGENTS.md
-docs/
 artifacts/
 .specify/
 specs/

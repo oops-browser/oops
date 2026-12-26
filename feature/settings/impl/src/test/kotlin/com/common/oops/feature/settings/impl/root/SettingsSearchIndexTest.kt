@@ -193,6 +193,14 @@ class SettingsSearchIndexTest {
         assertThat(cookieBannerEntry.section).isEqualTo(SettingsRootSection.PRIVACY)
         assertThat(cookieBannerEntry.action).isEqualTo(SettingsSearchAction.Navigate(PrivacySettingsNavKey))
 
+        // Data collection / telemetry now lives inline on Privacy & security
+        val telemetryItems = (SettingsSearchIndex.search("telemetry", context, resolver) as SettingsSearchUiState.Results)
+            .groups
+            .flatMap { it.items }
+        val telemetryEntry = telemetryItems.first { it.id == "privacy.data_collection" }
+        assertThat(telemetryEntry.section).isEqualTo(SettingsRootSection.PRIVACY)
+        assertThat(telemetryEntry.action).isEqualTo(SettingsSearchAction.Navigate(PrivacySettingsNavKey))
+
         // Address bar controls now live under Search & address bar
         val clipboardItems = (SettingsSearchIndex.search("clipboard", context, resolver) as SettingsSearchUiState.Results)
             .groups

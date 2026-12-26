@@ -119,8 +119,8 @@
     <string name="feature_browser_impl_security_site_data_cleared">Cleared site data</string>
     <string name="feature_browser_impl_security_verified_by">Verified by %1$s</string>
     <string name="feature_browser_impl_security_connection_secure">Connection is secure</string>
-    <string name="feature_browser_impl_security_connection_insecure">Connection is not secure</string>
-    <string name="feature_browser_impl_security_connection_internal">Oops internal page</string>
+    <string name="feature_browser_impl_security_connection_insecure">Connection isn’t secure</string>
+    <string name="feature_browser_impl_security_connection_internal">Built-in Oops page</string>
 
     <!-- Context Menu & Clean Link -->
     <string name="feature_browser_impl_context_open_new_tab">Open in new tab</string>

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.common.oops.core.data.repository.UserDataRepository
+import com.common.oops.core.data.telemetry.TelemetryRepository
 import com.common.oops.core.domain.port.NoOpTelemetryRecorder
 import com.common.oops.core.domain.port.TelemetryRecorder
 import com.common.oops.core.model.data.CookieBannerMode
@@ -27,10 +28,12 @@ import com.common.oops.core.model.data.TrackingProtectionLevel
 import com.common.oops.core.model.data.UserData
 import com.common.oops.core.model.telemetry.ProtectionSetting
 import com.common.oops.core.model.telemetry.SettingsPane
+import com.common.oops.core.model.telemetry.TelemetryChangeSource
 import com.common.oops.core.model.telemetry.TelemetryMetric
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -45,22 +48,30 @@ internal data class PrivacySlice(
     val rejectCookieBannersEnabled: Boolean = true,
     val globalPrivacyControlEnabled: Boolean = true,
     val blockPrivateScreenshotsEnabled: Boolean = false,
+    val shareUsageDataEnabled: Boolean = true,
 )
 
 @HiltViewModel
 internal class PrivacySettingsViewModel @Inject constructor(
     private val userDataRepository: UserDataRepository,
+    private val telemetryRepository: TelemetryRepository,
     private val telemetryRecorder: TelemetryRecorder = NoOpTelemetryRecorder,
 ) : ViewModel() {
 
-    val uiState: StateFlow<PrivacySlice> = userDataRepository.userData
-        .map { it.toSlice() }
-        .distinctUntilChanged()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = (userDataRepository.cachedUserData ?: UserData()).toSlice(),
-        )
+    private val initialSlice = (userDataRepository.cachedUserData ?: UserData()).toSlice()
+
+    val uiState: StateFlow<PrivacySlice> = combine(
+        userDataRepository.userData
+            .map { it.toSlice() }
+            .distinctUntilChanged(),
+        telemetryRepository.sharingEnabled.distinctUntilChanged(),
+    ) { slice, sharingEnabled ->
+        slice.copy(shareUsageDataEnabled = sharingEnabled)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = initialSlice,
+    )
 
     fun onPaneOpened(pane: SettingsPane) {
         telemetryRecorder.recordSettingsPaneOpened(pane)
@@ -117,6 +128,15 @@ internal class PrivacySettingsViewModel @Inject constructor(
             userDataRepository.setBlockPrivateScreenshotsEnabled(enabled)
             telemetryRecorder.recordUsage(
                 TelemetryMetric.ProtectionSettingChanged(ProtectionSetting.BLOCK_PRIVATE_SCREENSHOTS),
+            )
+        }
+    }
+
+    fun onToggleShareUsageData(enabled: Boolean) {
+        viewModelScope.launch {
+            telemetryRepository.setSharingEnabled(
+                enabled = enabled,
+                source = TelemetryChangeSource.SETTINGS,
             )
         }
     }

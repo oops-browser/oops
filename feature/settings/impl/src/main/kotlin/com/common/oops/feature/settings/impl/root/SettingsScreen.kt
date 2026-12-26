@@ -44,7 +44,6 @@ import com.common.oops.core.designsystem.theme.ThemePreviews
 import com.common.oops.feature.settings.api.AboutSettingsNavKey
 import com.common.oops.feature.settings.api.AppearanceSettingsNavKey
 import com.common.oops.feature.settings.api.DataAndStorageSettingsNavKey
-import com.common.oops.feature.settings.api.DataCollectionSettingsNavKey
 import com.common.oops.feature.settings.api.GesturesSettingsNavKey
 import com.common.oops.feature.settings.api.PrivacySettingsNavKey
 import com.common.oops.feature.settings.api.SearchSettingsNavKey
@@ -107,16 +106,9 @@ private val PRIVACY_AND_DATA_DESTINATIONS = listOf(
         navKey = PrivacySettingsNavKey,
     ),
     RootDestinationSpec(
-        titleRes = R.string.feature_settings_impl_data_collection_title,
-        subtitleRes = R.string.feature_settings_impl_data_collection_subtitle,
-        iconRes = OopsIcons.Shield,
-        seedColor = SettingsBadgeSeeds.Privacy,
-        navKey = DataCollectionSettingsNavKey,
-    ),
-    RootDestinationSpec(
         titleRes = R.string.feature_settings_impl_root_data_storage_title,
         subtitleRes = R.string.feature_settings_impl_root_data_storage_subtitle,
-        iconRes = OopsIcons.FolderOpen,
+        iconRes = OopsIcons.Database,
         seedColor = SettingsBadgeSeeds.Websites,
         navKey = DataAndStorageSettingsNavKey,
     ),

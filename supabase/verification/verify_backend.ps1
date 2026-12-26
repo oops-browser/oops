@@ -3,6 +3,7 @@
 # Contract: specs/045-anonymous-telemetry-self-update/contracts/supabase-backend-contract.md section 7
 #
 # Uses only the project publishable/anon key for V1-V11 and REST-observable V12 probes.
+# Pass it directly or via the gitignored root secrets.properties (TELEMETRY_INGEST_KEY).
 # V12 catalog/privilege checks, V13 retention execution, and V14 security advisors require
 # service-level access and are verified via Supabase MCP and recorded in supabase/README.md;
 # this script reports them as SKIP with the reason so the matrix stays complete.

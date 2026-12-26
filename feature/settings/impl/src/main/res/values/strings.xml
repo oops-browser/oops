@@ -46,9 +46,9 @@
     <string name="feature_settings_impl_tracking_protection_subtitle">Block known trackers while you browse</string>
     <string name="feature_settings_impl_tracking_protection_toggle_subtitle">Turn on Tracking Protection</string>
     <string name="feature_settings_impl_etp_standard">Standard</string>
-    <string name="feature_settings_impl_etp_standard_desc">Blocks common trackers without breaking most sites.</string>
+    <string name="feature_settings_impl_etp_standard_desc">Blocks common trackers without breaking sites.</string>
     <string name="feature_settings_impl_etp_strict">Strict</string>
-    <string name="feature_settings_impl_etp_strict_desc">Blocks more trackers and tracking scripts. Some sites may act up.</string>
+    <string name="feature_settings_impl_etp_strict_desc">Blocks more trackers. Some sites may act up.</string>
     <string name="feature_settings_impl_etp_off">Off (not recommended)</string>
     <string name="feature_settings_impl_etp_off_desc">Known trackers aren’t blocked.</string>
     <string name="feature_settings_impl_etp_protection_section">Protection level</string>
@@ -56,7 +56,7 @@
     <string name="feature_settings_impl_clear_browsing_data_subtitle">Delete history, cookies, cache, and site data</string>
     <string name="feature_settings_impl_clear_browsing_data_page_subtitle">Pick what to delete</string>
     <string name="feature_settings_impl_clear_dialog_title">Clear browsing data</string>
-    <string name="feature_settings_impl_clear_dialog_summary_header">Delete the selected browsing data? This can’t be undone.</string>
+    <string name="feature_settings_impl_clear_dialog_summary_header">Delete selected data? This can’t be undone.</string>
     <string name="feature_settings_impl_clear_dialog_empty_selection">Pick at least one item to delete.</string>
     <string name="feature_settings_impl_clear_open_tabs">Open tabs</string>
     <string name="feature_settings_impl_clear_history">Browsing history</string>
@@ -82,7 +82,7 @@
     <string name="feature_settings_impl_default_browser_is_default">Oops is your default browser</string>
     <string name="feature_settings_impl_default_browser_not_default">Make Oops your default</string>
     <string name="feature_settings_impl_default_browser_not_default_subtitle">Open links from other apps in Oops</string>
-    <string name="feature_settings_impl_default_browser_unavailable">Default browser settings aren’t available on this device</string>
+    <string name="feature_settings_impl_default_browser_unavailable">Default browser isn’t available on this device</string>
 
     <!-- Root Settings Search -->
     <string name="feature_settings_impl_search_bar_placeholder">Search settings</string>
@@ -117,12 +117,12 @@
     <string name="feature_settings_impl_appearance_subsection_display">Display</string>
     <string name="feature_settings_impl_appearance_subsection_downloads">Downloads</string>
     <string name="feature_settings_impl_delete_downloads_title">Delete files from device</string>
-    <string name="feature_settings_impl_delete_downloads_subtitle">Also delete the saved file when removing a download from the list</string>
+    <string name="feature_settings_impl_delete_downloads_subtitle">Delete the saved file too when removing a download</string>
 
     <!-- Auto-archive inactive tabs -->
-    <string name="feature_settings_impl_auto_archive">Archive inactive tabs</string>
-    <string name="feature_settings_impl_auto_archive_subtitle">Automatically move inactive tabs to the archive</string>
-    <string name="feature_settings_impl_auto_archive_toggle_subtitle">Keep your open tabs uncluttered automatically</string>
+    <string name="feature_settings_impl_auto_archive">Archive idle tabs</string>
+    <string name="feature_settings_impl_auto_archive_subtitle">Move unused tabs to the archive</string>
+    <string name="feature_settings_impl_auto_archive_toggle_subtitle">Keep open tabs from piling up</string>
     <string name="feature_settings_impl_auto_archive_section">Archive after</string>
     <string name="feature_settings_impl_archive_12h">12 hours</string>
     <string name="feature_settings_impl_archive_24h">24 hours</string>
@@ -166,11 +166,11 @@
 
     <!-- Private Browsing Screenshot Blocking -->
     <string name="feature_settings_impl_block_private_screenshots">Block screenshots in Private Browsing</string>
-    <string name="feature_settings_impl_block_private_screenshots_subtitle">Hide Private tabs from screenshots, recordings, and the app switcher</string>
+    <string name="feature_settings_impl_block_private_screenshots_subtitle">Hide Private tabs from screenshots and Recents</string>
 
     <!-- Cookie Banner Reduction -->
     <string name="feature_settings_impl_cookie_banner_title">Reject cookie banners</string>
-    <string name="feature_settings_impl_cookie_banner_subtitle">Automatically reject non-essential cookies when possible</string>
+    <string name="feature_settings_impl_cookie_banner_subtitle">Auto-reject non-essential cookies when possible</string>
     <string name="feature_settings_impl_cookie_banner_section">Cookie banner handling</string>
     <string name="feature_settings_impl_cookie_banner_mode_disabled">Off</string>
     <string name="feature_settings_impl_cookie_banner_mode_disabled_desc">Leave cookie banners alone</string>
@@ -193,7 +193,7 @@
 
     <!-- Help & Support -->
     <string name="feature_settings_impl_help_and_settings">About &amp; support</string>
-    <string name="feature_settings_impl_help_and_settings_subtitle">Feedback, legal info, and app details</string>
+    <string name="feature_settings_impl_help_and_settings_subtitle">Feedback, updates, and legal info</string>
     <string name="feature_settings_impl_about_support_section">Support</string>
     <string name="feature_settings_impl_about_legal_section">Legal &amp; licenses</string>
     <string name="feature_settings_impl_about_app_info_section">App details</string>
@@ -208,10 +208,10 @@
     <string name="feature_settings_impl_root_address_bar_subtitle">History, bookmarks, clipboard, and URLs</string>
     <string name="feature_settings_impl_address_bar_page_subtitle">Suggestions, URL typing, and launch behavior</string>
     <string name="feature_settings_impl_root_appearance_title">Appearance</string>
-    <string name="feature_settings_impl_root_appearance_subtitle">Theme, display, and dark sites</string>
+    <string name="feature_settings_impl_root_appearance_subtitle">Theme and website dark mode</string>
     <string name="feature_settings_impl_root_gestures_title">Gestures &amp; toolbar</string>
-    <string name="feature_settings_impl_root_gestures_subtitle">Pull to refresh, hide bar, and swipe tabs</string>
-    <string name="feature_settings_impl_gestures_page_subtitle">Touch shortcuts and bottom bar behavior</string>
+    <string name="feature_settings_impl_root_gestures_subtitle">Pull to refresh, hide bar, swipe tabs</string>
+    <string name="feature_settings_impl_gestures_page_subtitle">Swipe shortcuts and bottom bar behavior</string>
     <string name="feature_settings_impl_root_privacy_title">Privacy &amp; security</string>
     <string name="feature_settings_impl_root_privacy_subtitle">Ad blocking, trackers, cookies, and HTTPS</string>
     <string name="feature_settings_impl_privacy_page_subtitle">Site protections, cookies, and privacy signals</string>
@@ -226,14 +226,14 @@
     <string name="feature_settings_impl_global_site_settings_page_subtitle">Default site protections and appearance</string>
     <string name="feature_settings_impl_global_site_settings_block_ads_title">Block ads and trackers</string>
     <string name="feature_settings_impl_global_site_settings_block_ads_subtitle">Block ads and trackers by default with uBlock Origin</string>
-    <string name="feature_settings_impl_global_site_settings_force_dark_title">Force dark mode for websites</string>
+    <string name="feature_settings_impl_global_site_settings_force_dark_title">Force dark mode on websites</string>
     <string name="feature_settings_impl_global_site_settings_force_dark_subtitle">Apply dark mode to sites that don’t support it</string>
     <string name="feature_settings_impl_root_tabs_title">Tabs &amp; links</string>
-    <string name="feature_settings_impl_root_tabs_subtitle">Auto-archive tabs and open links in apps</string>
-    <string name="feature_settings_impl_tabs_links_page_subtitle">Auto-archive inactive tabs and open links in apps</string>
+    <string name="feature_settings_impl_root_tabs_subtitle">Archive idle tabs and open links in apps</string>
+    <string name="feature_settings_impl_tabs_links_page_subtitle">Archive idle tabs and handle app links</string>
     <string name="feature_settings_impl_root_data_storage_title">Data &amp; storage</string>
-    <string name="feature_settings_impl_root_data_storage_subtitle">Clear browsing data and downloaded files</string>
-    <string name="feature_settings_impl_data_storage_page_subtitle">Control what Oops deletes and keeps on your device</string>
+    <string name="feature_settings_impl_root_data_storage_subtitle">Clear browsing data and saved downloads</string>
+    <string name="feature_settings_impl_data_storage_page_subtitle">Manage browsing data and saved files</string>
     <string name="feature_settings_impl_root_advanced_title">Advanced</string>
     <string name="feature_settings_impl_search_subsection_engine">Search engine</string>
     <string name="feature_settings_impl_search_subsection_suggestions">Suggestions</string>
@@ -243,13 +243,13 @@
     <string name="feature_settings_impl_address_bar_subsection_startup">Startup</string>
     <string name="feature_settings_impl_appearance_subsection_gestures">Gestures &amp; toolbar</string>
     <string name="feature_settings_impl_privacy_subsection_tracking">Protections</string>
-    <string name="feature_settings_impl_privacy_subsection_preferences">Cookies &amp; privacy</string>
+    <string name="feature_settings_impl_privacy_subsection_preferences">Privacy signals</string>
     <string name="feature_settings_impl_privacy_subsection_private_browsing">Private Browsing</string>
     <string name="feature_settings_impl_privacy_subsection_data">Browsing data</string>
     <string name="feature_settings_impl_etp_status_off">Off</string>
     <string name="feature_settings_impl_tabs_subsection_tabs">Tabs</string>
     <string name="feature_settings_impl_tabs_subsection_open_links">Open links</string>
-    <string name="feature_settings_impl_about_page_subtitle">Feedback, legal info, and app details</string>
+    <string name="feature_settings_impl_about_page_subtitle">Feedback, updates, and app info</string>
     <string name="feature_settings_impl_about_app_info_copied">Version info copied</string>
     <string name="feature_settings_impl_search_engine_edit_title">Edit search engine</string>
     <string name="feature_settings_impl_search_engine_save_confirm">Save</string>
@@ -259,7 +259,7 @@
     <string name="feature_settings_impl_search_engine_delete_for">Delete %1$s</string>
     <string name="feature_settings_impl_autoplay_block_audio_only">Block audio only</string>
     <string name="feature_settings_impl_help_contact_team">Send feedback</string>
-    <string name="feature_settings_impl_help_contact_team_subtitle">Open your email app to report a bug or share feedback</string>
+    <string name="feature_settings_impl_help_contact_team_subtitle">Send a bug report or feedback via your email app</string>
     <string name="feature_settings_impl_help_contact_email_subject">Oops Browser Feedback (%1$s)</string>
     <string name="feature_settings_impl_help_contact_email_body">Tell us what happened or what could be better:\n\n\n---\nApp version: %1$s\nDevice: %2$s\nAndroid: %3$s</string>
     <string name="feature_settings_impl_help_contact_no_email_app">No email app on this device</string>
@@ -274,20 +274,20 @@
 
     <!-- Data collection -->
     <string name="feature_settings_impl_data_collection_title">Data collection</string>
-    <string name="feature_settings_impl_data_collection_subtitle">Choose whether to share anonymous usage and technical data</string>
+    <string name="feature_settings_impl_data_collection_subtitle">Control anonymous usage and technical data</string>
     <string name="feature_settings_impl_data_collection_page_subtitle">Anonymous usage and technical data</string>
     <string name="feature_settings_impl_data_collection_usage_data_title">Usage and technical data</string>
-    <string name="feature_settings_impl_data_collection_usage_data_description">Share anonymous data about how you use Oops, such as feature usage counts, launch performance, and crash or background-exit reports, to help make the browser better. No browsing content is ever included: no URLs, page titles, search queries, downloads, private-browsing activity, or personal identifiers.</string>
+    <string name="feature_settings_impl_data_collection_usage_data_description">Share anonymous crash and usage stats. No URLs, searches, or personal info.</string>
     <string name="feature_settings_impl_data_collection_privacy_section">Privacy</string>
     <string name="feature_settings_impl_data_collection_privacy_link_title">Terms and privacy policy</string>
-    <string name="feature_settings_impl_data_collection_privacy_link_subtitle">Read how Oops handles data collection and privacy</string>
+    <string name="feature_settings_impl_data_collection_privacy_link_subtitle">See how Oops handles data and privacy</string>
 
     <!-- Self-update -->
     <string name="feature_settings_impl_update_section_title">App updates</string>
     <string name="feature_settings_impl_update_check_title">Check for updates</string>
-    <string name="feature_settings_impl_update_idle_supporting">Installed version %1$s</string>
+    <string name="feature_settings_impl_update_idle_supporting">Current version %1$s</string>
     <string name="feature_settings_impl_update_up_to_date_title">Up to date</string>
-    <string name="feature_settings_impl_update_up_to_date_supporting">You\'re on the latest version</string>
+    <string name="feature_settings_impl_update_up_to_date_supporting">You’re on the latest version</string>
     <string name="feature_settings_impl_update_checking_title">Checking for updates…</string>
     <string name="feature_settings_impl_update_checking_supporting">Looking for a newer release</string>
     <string name="feature_settings_impl_update_available_title">Update available</string>
@@ -298,26 +298,26 @@
     <string name="feature_settings_impl_update_downloading_cancel_hint">Tap to cancel</string>
     <string name="feature_settings_impl_update_verifying_title">Verifying update…</string>
     <string name="feature_settings_impl_update_verifying_supporting">Checking the downloaded file</string>
-    <string name="feature_settings_impl_update_needs_permission_title">Allow updates from Oops</string>
-    <string name="feature_settings_impl_update_needs_permission_supporting">Allow installing unknown apps for Oops, then return to finish the update</string>
+    <string name="feature_settings_impl_update_needs_permission_title">Allow app installs from Oops</string>
+    <string name="feature_settings_impl_update_needs_permission_supporting">Allow app installs for Oops, then come back</string>
     <string name="feature_settings_impl_update_installing_title">Installing update…</string>
-    <string name="feature_settings_impl_update_installing_supporting">Confirm the update in the system prompt if shown</string>
-    <string name="feature_settings_impl_update_no_compatible_title">No compatible update available</string>
-    <string name="feature_settings_impl_update_no_compatible_supporting">The latest release isn\'t compatible with this device</string>
-    <string name="feature_settings_impl_update_failed_title">Update failed</string>
-    <string name="feature_settings_impl_update_error_offline">You\'re offline. Check your connection and try again.</string>
-    <string name="feature_settings_impl_update_error_rate_limited">GitHub is rate limiting update checks. Try again later.</string>
-    <string name="feature_settings_impl_update_error_server_error">The update server couldn\'t be reached. Try again later.</string>
-    <string name="feature_settings_impl_update_error_malformed_metadata">The release information couldn\'t be read. Try again later.</string>
-    <string name="feature_settings_impl_update_error_download_failed">The update download failed. Tap to try again.</string>
-    <string name="feature_settings_impl_update_error_checksum_missing">The update checksum was missing, so the download was discarded. Tap to download again.</string>
-    <string name="feature_settings_impl_update_error_checksum_mismatch">The downloaded update failed verification and was deleted. Tap to download again.</string>
-    <string name="feature_settings_impl_update_error_permission_denied">Install permission is needed to update Oops.</string>
-    <string name="feature_settings_impl_update_error_installer_rejected">Android couldn\'t install the update. It may be signed with a different key or incompatible.</string>
-    <string name="feature_settings_impl_update_error_unknown">Something went wrong. Tap to try again.</string>
-    <string name="feature_settings_impl_update_error_check_unknown">Couldn\'t check for updates. Tap to try again.</string>
-    <string name="feature_settings_impl_update_error_download_unknown">Couldn\'t download the update. Tap to try again.</string>
-    <string name="feature_settings_impl_update_error_verify_unknown">Couldn\'t verify the update. Tap to try again.</string>
-    <string name="feature_settings_impl_update_error_install_unknown">Couldn\'t install the update. Tap to try again.</string>
-    <string name="feature_settings_impl_update_progress_description">Update download progress</string>
+    <string name="feature_settings_impl_update_installing_supporting">Confirm in the system prompt</string>
+    <string name="feature_settings_impl_update_no_compatible_title">No compatible update</string>
+    <string name="feature_settings_impl_update_no_compatible_supporting">Latest release isn’t built for this device</string>
+    <string name="feature_settings_impl_update_failed_title">Update didn’t finish</string>
+    <string name="feature_settings_impl_update_error_offline">You’re offline. Check connection and retry.</string>
+    <string name="feature_settings_impl_update_error_rate_limited">Too many update checks. Try again later.</string>
+    <string name="feature_settings_impl_update_error_server_error">Update server unreachable. Try again later.</string>
+    <string name="feature_settings_impl_update_error_malformed_metadata">Couldn’t read update details. Try again later.</string>
+    <string name="feature_settings_impl_update_error_download_failed">Download didn’t finish. Tap to retry.</string>
+    <string name="feature_settings_impl_update_error_checksum_missing">Missing checksum; file discarded. Tap to retry.</string>
+    <string name="feature_settings_impl_update_error_checksum_mismatch">Verification failed; file deleted. Tap to retry.</string>
+    <string name="feature_settings_impl_update_error_permission_denied">Install permission is required to update.</string>
+    <string name="feature_settings_impl_update_error_installer_rejected">Update isn’t compatible or uses a different signature.</string>
+    <string name="feature_settings_impl_update_error_unknown">Something went wrong. Tap to retry.</string>
+    <string name="feature_settings_impl_update_error_check_unknown">Couldn’t check for updates. Tap to retry.</string>
+    <string name="feature_settings_impl_update_error_download_unknown">Couldn’t download update. Tap to retry.</string>
+    <string name="feature_settings_impl_update_error_verify_unknown">Couldn’t verify update. Tap to retry.</string>
+    <string name="feature_settings_impl_update_error_install_unknown">Couldn’t install update. Tap to retry.</string>
+    <string name="feature_settings_impl_update_progress_description">Update progress</string>
 </resources>

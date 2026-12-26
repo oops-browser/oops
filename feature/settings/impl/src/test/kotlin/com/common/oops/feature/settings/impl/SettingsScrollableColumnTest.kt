@@ -208,6 +208,9 @@ class SettingsScrollableColumnTest {
         composeTestRule.onNodeWithText(
             context.getString(R.string.feature_settings_impl_cookie_banner_title),
         ).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.feature_settings_impl_data_collection_usage_data_title),
+        ).performScrollTo().assertIsDisplayed()
         composeTestRule.onNode(hasText("DNS", substring = true, ignoreCase = true))
             .assertDoesNotExist()
         composeTestRule.onNode(hasText("DoH", substring = true, ignoreCase = true))

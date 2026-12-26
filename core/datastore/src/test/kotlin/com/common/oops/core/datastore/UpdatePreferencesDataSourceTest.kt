@@ -44,7 +44,7 @@ class UpdatePreferencesDataSourceTest {
             apkAssetName = "Oops-1.2.0-arm64-v8a.apk",
             apkPath = "/data/downloads/updates/Oops-1.2.0-arm64-v8a.apk",
             sha256Hex = "a".repeat(64),
-            releaseUrl = "https://github.com/Gemoed/oops/releases/tag/android-v1.2.0",
+            releaseUrl = "https://github.com/oops-browser/oops/releases/tag/android-v1.2.0",
             enqueuedAtMs = 999L,
             stage = PendingUpdate.STAGE_DOWNLOADING,
         )

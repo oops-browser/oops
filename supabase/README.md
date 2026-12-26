@@ -91,25 +91,33 @@ powershell -NoProfile -ExecutionPolicy Bypass -File supabase/verification/verify
 
 ## Client configuration (never committed)
 
-Set these in `local.properties`, `~/.gradle/gradle.properties`, `-P...`, or environment
-variables only:
+Client keys are injected by Google's Secrets Gradle Plugin from the root
+`secrets.properties` (gitignored). `local.defaults.properties` is tracked with inert telemetry
+placeholders and public legal/contact/self-update defaults; `debug.properties` and
+`benchmark.properties` override telemetry values with inert placeholders so those build types
+never transmit. `release.properties` is also gitignored if per-variant overrides are needed.
 
-| Gradle property | Env var | Notes |
-|---|---|---|
-| `oops.telemetryUrl` | `OOPS_TELEMETRY_URL` | Project base https URL (no trailing slash) |
-| `oops.telemetryKey` | `OOPS_TELEMETRY_KEY` | Publishable/anon key only; service-role/secret keys are rejected by the build |
-| `oops.telemetryEnvironment` | `OOPS_TELEMETRY_ENVIRONMENT` | `dev` / `test` / `production`; defaults to `production` for release |
-| `oops.selfUpdateEnabled` | `OOPS_SELF_UPDATE_ENABLED` | Defaults to `true` for release |
-| `oops.updateRepository` | `OOPS_UPDATE_REPOSITORY` | Defaults to `Gemoed/oops` |
-| `oops.updateTagPrefix` | `OOPS_UPDATE_TAG_PREFIX` | Defaults to `android-v` |
-| `oops.updateAssetPrefix` | `OOPS_UPDATE_ASSET_PREFIX` | Defaults to `Oops` |
+| `secrets.properties` key | Notes |
+|---|---|
+| `TELEMETRY_INGEST_URL` | Project base https URL (no trailing slash) |
+| `TELEMETRY_INGEST_KEY` | Publishable/anon key only; service-role/secret keys and placeholders are rejected for release builds |
+| `TELEMETRY_ENVIRONMENT` | `dev` / `test` / `production`; default `production` for release |
+| `APP_UPDATE_REPOSITORY` | Defaults to `oops-browser/oops` |
+| `APP_UPDATE_TAG_PREFIX` | Defaults to `android-v` |
+| `APP_UPDATE_ASSET_PREFIX` | Defaults to `Oops` |
+| `TERMS_PRIVACY_URL` | Public default is in `local.defaults.properties` |
+| `CONTACT_TEAM_EMAIL` | Public default is in `local.defaults.properties` |
+
+The optional `oops.selfUpdateEnabled` boolean (Gradle property,
+`OOPS_SELF_UPDATE_ENABLED`, or `local.properties`) still defaults to `true` for release.
 
 Debug and benchmark builds always inject `TELEMETRY_ENABLED=false` and
-`SELF_UPDATE_ENABLED=false` with empty endpoint/key. Release builds fail configuration when
-required telemetry config is missing or malformed. The non-production project's publishable
-key is only for local QA/test builds; production release builds use the production project's
-publishable key. Rotating a key requires no schema changes: issue a new publishable key,
-update local/CI config, and disable the old key in the dashboard.
+`SELF_UPDATE_ENABLED=false` with inert telemetry URL/key placeholders. Release builds fail
+configuration when required telemetry config is missing, placeholder, or malformed. The
+non-production project's publishable key is only for local QA/test builds; production release
+builds use the production project's publishable key. Rotating a key requires no schema changes:
+issue a new publishable key, update `secrets.properties`, and disable the old key in the
+dashboard.
 
 ## Retention fallback
 

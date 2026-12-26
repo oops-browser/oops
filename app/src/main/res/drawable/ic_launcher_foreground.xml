@@ -21,91 +21,94 @@
     android:viewportWidth="512"
     android:viewportHeight="512">
 
-    <!-- SK-02 Plum Enamel Sticker Foreground (S3 Orbital Spark Cutout, Concave Hug) -->
+    <!-- SK-02-INV-A Foreground (S3 Orbital Spark Cutout, Velvet Blush Aura + White Rim) -->
 
-    <!-- Main ambient plum drop shadow (offset y=+10.08) -->
-    <group android:translateY="10.08">
-        <path android:fillColor="#014A183A" android:strokeColor="#014A183A" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="58.8" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
-        <path android:fillColor="#014A183A" android:strokeColor="#014A183A" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="35.28" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
-        <path android:fillColor="#024A183A" android:strokeColor="#024A183A" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="29.4" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
+    <!-- Main ambient dark plum drop shadow (offset y=+9.24) -->
+    <group android:translateY="9.24">
+        <path android:fillColor="#01140412" android:strokeColor="#01140412" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="65.52" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
+        <path android:fillColor="#01140412" android:strokeColor="#01140412" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="47.04" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
+        <path android:fillColor="#02140412" android:strokeColor="#02140412" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="38.64" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
+        <path android:fillColor="#04140412" android:strokeColor="#04140412" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="31.92" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
+        <path android:fillColor="#05140412" android:strokeColor="#05140412" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="26.88" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
     </group>
 
-    <!-- Contact plum drop shadow (offset y=+2.94) -->
-    <group android:translateY="2.94">
+    <!-- Contact dark plum drop shadow (offset y=+2.69) -->
+    <group android:translateY="2.69">
     </group>
 
     <!-- Sticker_White_Rim: opaque #FFFFFF die-cut border -->
-    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="26.88" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
+    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="25.2" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
 
-    <!-- Plum_Enamel_Body: #4F1F49 -> #32102E -> #230920 -->
+    <!-- Velvet_Blush_Body: #FFE4EF -> #FFC8DD -> #E3B9DA -> #CBB8E0 -->
     <path android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="132"
-                android:startY="132"
-                android:endX="378"
-                android:endY="378"
+                android:startX="120"
+                android:startY="120"
+                android:endX="392"
+                android:endY="392"
                 android:type="linear">
-                <item android:color="#FF4F1F49" android:offset="0" />
-                <item android:color="#FF32102E" android:offset="0.55" />
-                <item android:color="#FF230920" android:offset="1" />
+                <item android:color="#FFFFE4EF" android:offset="0" />
+                <item android:color="#FFFFC8DD" android:offset="0.45" />
+                <item android:color="#FFE3B9DA" android:offset="0.80" />
+                <item android:color="#FFCBB8E0" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Clipped interior blush rim highlight, occlusion & specular glints -->
+    <!-- Clipped interior rose/ice/pearl blooms & top highlight -->
     <group>
         <clip-path android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
 
-        <!-- Soft top blush inner-shadow sheen (#FFC8DD, 0.30) -->
-        <path android:fillColor="#00000000" android:strokeColor="#4DFFC8DD" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="10.08" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
-
-        <!-- Top shoulder radial specular glint (0.18 white) -->
+        <!-- Internal Rose Bloom (#FF9AC1) -->
         <path android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z">
             <aapt:attr name="android:fillColor">
                 <gradient
-                    android:centerX="192"
-                    android:centerY="176"
-                    android:gradientRadius="92"
+                    android:centerX="340"
+                    android:centerY="165"
+                    android:gradientRadius="148"
                     android:type="radial">
-                    <item android:color="#2EFFFFFF" android:offset="0" />
-                    <item android:color="#0EFFFFFF" android:offset="0.55" />
+                    <item android:color="#8CFF9AC1" android:offset="0" />
+                    <item android:color="#40FF9AC1" android:offset="0.55" />
+                    <item android:color="#00FF9AC1" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Internal Ice Blue Bloom (#BDE0FE) -->
+        <path android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:centerX="175"
+                    android:centerY="345"
+                    android:gradientRadius="148"
+                    android:type="radial">
+                    <item android:color="#85BDE0FE" android:offset="0" />
+                    <item android:color="#3BBDE0FE" android:offset="0.55" />
+                    <item android:color="#00BDE0FE" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Soft top pearl halo (#FFFFFF) -->
+        <path android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:centerX="220"
+                    android:centerY="185"
+                    android:gradientRadius="120"
+                    android:type="radial">
+                    <item android:color="#73FFFFFF" android:offset="0" />
+                    <item android:color="#2EFFFFFF" android:offset="0.52" />
                     <item android:color="#00FFFFFF" android:offset="1" />
                 </gradient>
             </aapt:attr>
         </path>
 
-        <!-- Right heel soft specular glint (0.12 white) -->
-        <path android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:centerX="342"
-                    android:centerY="288"
-                    android:gradientRadius="72"
-                    android:type="radial">
-                    <item android:color="#1FFFFFFF" android:offset="0" />
-                    <item android:color="#08FFFFFF" android:offset="0.55" />
-                    <item android:color="#00FFFFFF" android:offset="1" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Lower inner occlusion gradient for enamel depth -->
-        <path android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:startX="256"
-                    android:startY="260"
-                    android:endX="256"
-                    android:endY="392"
-                    android:type="linear">
-                    <item android:color="#00000000" android:offset="0" />
-                    <item android:color="#52000000" android:offset="1" />
-                </gradient>
-            </aapt:attr>
-        </path>
+        <!-- Restrained inner white top highlight -->
+        <path android:fillColor="#00000000" android:strokeColor="#66FFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="7.56" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
     </group>
 
-    <!-- Crisp 18% inner keyline stroke -->
-    <path android:fillColor="#00000000" android:strokeColor="#2E000000" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="1.18" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
+    <!-- Subtle 14% #32102E inner keyline matching Figma SK-02-INV-A -->
+    <path android:fillColor="#00000000" android:strokeColor="#2432102E" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="1.18" android:pathData="M304.13,137.74A127.68,127.68 0 1 1 137.74,304.13Q134.57,295.46 143.36,292.60Q170.92,301.31 188.09,278.06Q196.88,275.21 200.38,283.75A62.16,62.16 0 1 0 283.75,200.38Q275.21,196.88 278.06,188.09Q301.31,170.92 292.60,143.36Q295.46,134.57 304.13,137.74ZM187.10,140.06C190.86,175.81 198.39,183.34 234.14,187.10C198.39,190.86 190.86,198.39 187.10,234.14C183.34,198.39 175.81,190.86 140.06,187.10C175.81,183.34 183.34,175.81 187.10,140.06Z" />
 </vector>

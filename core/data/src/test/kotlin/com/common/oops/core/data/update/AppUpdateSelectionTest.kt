@@ -34,7 +34,7 @@ class AppUpdateSelectionTest {
         assetPrefix: String = "Oops",
     ) = AppUpdateRuntimeConfig(
         offered = true,
-        repository = "Gemoed/oops",
+        repository = "oops-browser/oops",
         tagPrefix = tagPrefix,
         assetPrefix = assetPrefix,
         installedVersionName = installedVersion,
@@ -47,7 +47,7 @@ class AppUpdateSelectionTest {
         version: String = "1.2.0",
         abi: String = "arm64-v8a",
         size: Long = 1000L,
-        url: String = "https://github.com/Gemoed/oops/releases/download/android-v$version/Oops-$version-$abi.apk",
+        url: String = "https://github.com/oops-browser/oops/releases/download/android-v$version/Oops-$version-$abi.apk",
         digestSha256: String? = null,
         segment: String = "Oops",
     ) = ReleaseAsset(
@@ -63,7 +63,7 @@ class AppUpdateSelectionTest {
         segment: String = "Oops",
     ) = ReleaseAsset(
         name = "$segment-$version-$abi.apk.sha256",
-        downloadUrl = "https://github.com/Gemoed/oops/releases/download/android-v$version/$segment-$version-$abi.apk.sha256",
+        downloadUrl = "https://github.com/oops-browser/oops/releases/download/android-v$version/$segment-$version-$abi.apk.sha256",
         sizeBytes = 64,
     )
 
@@ -80,7 +80,7 @@ class AppUpdateSelectionTest {
         isPrerelease = prerelease,
         assets = assets,
         publishedAtEpochMs = 123L,
-        htmlUrl = "https://github.com/Gemoed/oops/releases/tag/$tag",
+        htmlUrl = "https://github.com/oops-browser/oops/releases/tag/$tag",
     )
 
     @Test
@@ -97,7 +97,7 @@ class AppUpdateSelectionTest {
         assertEquals("Oops-1.2.0-arm64-v8a.apk", info.apkAssetName)
         assertEquals(1000L, info.apkSizeBytes)
         assertEquals(null, info.sha256Hex)
-        assertEquals("https://github.com/Gemoed/oops/releases/tag/android-v1.2.0", info.releaseUrl)
+        assertEquals("https://github.com/oops-browser/oops/releases/tag/android-v1.2.0", info.releaseUrl)
         assertEquals(123L, info.publishedAtEpochMs)
     }
 
@@ -210,7 +210,7 @@ class AppUpdateSelectionTest {
         val insecure = release(
             version = "1.2.0",
             assets = listOf(
-                apk(url = "http://github.com/Gemoed/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk"),
+                apk(url = "http://github.com/oops-browser/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk"),
                 checksumAsset(),
             ),
         )

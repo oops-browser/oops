@@ -51,10 +51,10 @@ class AppUpdateRowTest {
         tagName = "android-v1.2.0",
         abi = "arm64-v8a",
         apkAssetName = "Oops-1.2.0-arm64-v8a.apk",
-        apkUrl = "https://github.com/Gemoed/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk",
+        apkUrl = "https://github.com/oops-browser/oops/releases/download/android-v1.2.0/Oops-1.2.0-arm64-v8a.apk",
         apkSizeBytes = 12_000_000L,
         sha256Hex = null,
-        releaseUrl = "https://github.com/Gemoed/oops/releases/tag/android-v1.2.0",
+        releaseUrl = "https://github.com/oops-browser/oops/releases/tag/android-v1.2.0",
         publishedAtEpochMs = 1L,
     )
 
