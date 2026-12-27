@@ -53,7 +53,9 @@ jobs:
           echo "TELEMETRY_INGEST_KEY=$SUPABASE_ANON_KEY" >> secrets.properties
 
       - name: Build signed release APKs
-        run: ./gradlew :app:assembleRelease --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon
 
       - name: Package APK and SHA-256 checksum
         env:
