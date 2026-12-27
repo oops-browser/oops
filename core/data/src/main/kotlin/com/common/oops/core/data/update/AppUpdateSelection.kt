@@ -46,7 +46,8 @@ internal object AppUpdateSelection {
         val versionName: String,
     )
 
-    private val SUPPORTED_ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+    private const val ARM64_ABI = "arm64-v8a"
+    private val SUPPORTED_ABIS = listOf(ARM64_ABI, "armeabi-v7a", "x86_64", "x86")
     private val CHECKSUM_DIGEST_REGEX = Regex("^sha256:([0-9a-fA-F]{64})$")
 
     fun select(
@@ -86,34 +87,48 @@ internal object AppUpdateSelection {
 
         for (abi in abiPriority) {
             val apkAssetName = "${config.assetPrefix}-$versionName-$abi.apk"
-            val apkAsset = release.assets.firstOrNull { it.name == apkAssetName }
-                ?: continue
-            if (apkAsset.sizeBytes <= 0L) continue
-            if (!apkAsset.downloadUrl.startsWith("https://", ignoreCase = true)) continue
-
-            val checksumAssetName = "$apkAssetName.sha256"
-            val hasChecksumAsset = release.assets.any {
-                it.name == checksumAssetName &&
-                    it.downloadUrl.startsWith("https://", ignoreCase = true)
-            }
-            val digestHex = parseDigest(apkAsset.digestSha256)
-            if (!hasChecksumAsset && digestHex == null) continue
-
-            return Result.Available(
-                UpdateInfo(
-                    versionName = versionName,
-                    tagName = release.tagName,
-                    abi = abi,
-                    apkAssetName = apkAssetName,
-                    apkUrl = apkAsset.downloadUrl,
-                    apkSizeBytes = apkAsset.sizeBytes,
-                    sha256Hex = digestHex,
-                    releaseUrl = release.htmlUrl,
-                    publishedAtEpochMs = release.publishedAtEpochMs,
-                ),
-            )
+            selectAssetMatch(release, versionName, abi, apkAssetName)?.let { return it }
+        }
+        // Fallback for single-ABI arm64-v8a releases named `<prefix>-<version>.apk`.
+        if (ARM64_ABI in abiPriority) {
+            val apkAssetName = "${config.assetPrefix}-$versionName.apk"
+            selectAssetMatch(release, versionName, ARM64_ABI, apkAssetName)?.let { return it }
         }
         return Result.NoCompatibleUpdate
+    }
+
+    private fun selectAssetMatch(
+        release: ReleaseDescriptor,
+        versionName: String,
+        abi: String,
+        apkAssetName: String,
+    ): Result.Available? {
+        val apkAsset = release.assets.firstOrNull { it.name == apkAssetName }
+            ?: return null
+        if (apkAsset.sizeBytes <= 0L) return null
+        if (!apkAsset.downloadUrl.startsWith("https://", ignoreCase = true)) return null
+
+        val checksumAssetName = "$apkAssetName.sha256"
+        val hasChecksumAsset = release.assets.any {
+            it.name == checksumAssetName &&
+                it.downloadUrl.startsWith("https://", ignoreCase = true)
+        }
+        val digestHex = parseDigest(apkAsset.digestSha256)
+        if (!hasChecksumAsset && digestHex == null) return null
+
+        return Result.Available(
+            UpdateInfo(
+                versionName = versionName,
+                tagName = release.tagName,
+                abi = abi,
+                apkAssetName = apkAssetName,
+                apkUrl = apkAsset.downloadUrl,
+                apkSizeBytes = apkAsset.sizeBytes,
+                sha256Hex = digestHex,
+                releaseUrl = release.htmlUrl,
+                publishedAtEpochMs = release.publishedAtEpochMs,
+            ),
+        )
     }
 
     fun parseStrictVersion(value: String): SemVer? {
