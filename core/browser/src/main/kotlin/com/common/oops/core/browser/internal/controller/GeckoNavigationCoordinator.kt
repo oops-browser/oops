@@ -164,6 +164,8 @@ internal class GeckoNavigationCoordinator(
 
     private fun isCurrentNavigationGeneration(tabId: String, generation: Long): Boolean = currentNavigationGeneration(tabId) == generation
 
+    fun isNavigationFeedbackActive(tabId: String): Boolean = stateHolder.progressPublisher.isNavigationFeedbackActive(tabId)
+
     fun onNavigationRequested(tabId: String, trigger: NavigationTrigger) {
         stateHolder.clearLoadRequestFeedbackSuppression(tabId)
         val snapshot = stateHolder.progressPublisher.snapshotFor(tabId)
@@ -354,8 +356,12 @@ internal class GeckoNavigationCoordinator(
         val tabId = stateHolder.selectedTabId()
         val session = stateHolder.activeLiveSession() ?: return
         if (tabId != null) {
+            cancelActivationWatchdog(tabId)
             nextNavigationGeneration(tabId)
             stateHolder.progressPublisher.clearColdStartCover(tabId) {
+                synchronized(stateHolder.stateLock) { stateHolder.stateStore.selectedTabId == tabId }
+            }
+            stateHolder.progressPublisher.settleNavigationFeedback(tabId) {
                 synchronized(stateHolder.stateLock) { stateHolder.stateStore.selectedTabId == tabId }
             }
         }
@@ -519,6 +525,9 @@ internal class GeckoNavigationCoordinator(
     }
 
     fun onProgressChanged(tabId: String, progress: Int) {
+        if (progress in 1..99) {
+            cancelActivationWatchdog(tabId)
+        }
         stateHolder.progressPublisher.onProgressChange(tabId, progress) {
             synchronized(stateHolder.stateLock) { stateHolder.stateStore.selectedTabId == tabId }
         }
@@ -616,7 +625,7 @@ internal class GeckoNavigationCoordinator(
     internal companion object {
         private const val MOBILE_PREFIX_M = "m."
         private const val MOBILE_PREFIX_MOBILE = "mobile."
-        private const val OPTIMISTIC_ACTIVATION_WATCHDOG_MS = 1_500L
+        private const val OPTIMISTIC_ACTIVATION_WATCHDOG_MS = 8_000L
 
         /**
          * Strips leading `m.` or `mobile.` subdomains when switching into desktop mode.

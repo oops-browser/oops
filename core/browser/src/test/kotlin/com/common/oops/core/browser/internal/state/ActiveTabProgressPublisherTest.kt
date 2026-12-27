@@ -321,4 +321,30 @@ class ActiveTabProgressPublisherTest {
         assertFalse(publisher.activeProgressState.value.isLoading)
         assertEquals(NavigationPhase.Idle, publisher.feedbackFor("t1").phase)
     }
+
+    @Test
+    fun `progress change after watchdog settle re-enables loading indicator until completion`() {
+        val publisher = ActiveTabProgressPublisher()
+        publisher.onTabSelected("t1", defaultHasPaintedFirstFrame = true)
+        publisher.onNavigationActivated(
+            tabId = "t1",
+            trigger = NavigationTrigger.LinkTap,
+            hasLiveRenderedSurface = true,
+            isSelectedTab = { true },
+        )
+        assertTrue(publisher.isNavigationFeedbackActive("t1"))
+        publisher.settleNavigationFeedback("t1") { true }
+        assertFalse(publisher.isNavigationFeedbackActive("t1"))
+        assertFalse(publisher.activeProgressState.value.isLoading)
+
+        publisher.onProgressChange("t1", progress = 38) { true }
+        assertTrue(publisher.isNavigationFeedbackActive("t1"))
+        assertTrue(publisher.activeProgressState.value.isLoading)
+        assertEquals(38, publisher.activeProgressState.value.progress)
+        assertEquals(NavigationPhase.EngineLoading, publisher.activeProgressState.value.feedback.phase)
+
+        publisher.onProgressChange("t1", progress = 100) { true }
+        assertFalse(publisher.activeProgressState.value.isLoading)
+        assertEquals(100, publisher.activeProgressState.value.progress)
+    }
 }

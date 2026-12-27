@@ -51,6 +51,8 @@ internal class ActiveTabProgressPublisher {
 
     fun feedbackFor(tabId: String): NavigationFeedbackState = snapshotFor(tabId).feedback
 
+    fun isNavigationFeedbackActive(tabId: String): Boolean = feedbackTracker.isActive(tabId)
+
     /**
      * Publishes optimistic activation feedback synchronously within the input handler. Returns the
      * feedback state carrying the new monotonic `eventId` for this tab.
@@ -130,10 +132,18 @@ internal class ActiveTabProgressPublisher {
         updateTabProgress(tabId, isSelectedTab) { current ->
             val nextFeedback = feedback ?: current.feedback
             val nextProgress = clamped
-            if (current.progress == nextProgress && current.feedback == nextFeedback) {
+            val nextIsLoading = nextFeedback.showLoadingIndicator && nextProgress < 100
+            if (current.progress == nextProgress &&
+                current.feedback == nextFeedback &&
+                current.isLoading == nextIsLoading
+            ) {
                 current
             } else {
-                current.copy(progress = nextProgress, feedback = nextFeedback)
+                current.copy(
+                    isLoading = nextIsLoading,
+                    progress = nextProgress,
+                    feedback = nextFeedback,
+                )
             }
         }
     }

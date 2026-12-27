@@ -142,7 +142,7 @@ internal class OopsNavigationDelegate(
                 )
                 if (trigger == NavigationTrigger.NonPageAction) {
                     controller.onNonPageAction(tabId)
-                } else if (!request.isRedirect) {
+                } else if (!request.isRedirect || !controller.isNavigationFeedbackActive(tabId)) {
                     if (!controller.consumeLoadRequestFeedbackSuppression(tabId, request.uri)) {
                         controller.onNavigationRequested(tabId, trigger)
                     }
