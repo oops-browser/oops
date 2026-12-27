@@ -18,19 +18,21 @@ updater relies on.
 
 ## Release artifacts
 
-For each ABI target built with `oops.abiTarget` (`arm64-v8a` default, or `armeabi-v7a`/`x86_64`/
-`x86`), publish both assets on the GitHub release:
+For the default `arm64-v8a` release APK (or per-ABI builds with `oops.abiTarget`), publish both
+assets on the GitHub release:
 
 ```text
-Oops-<versionName>-<abi>.apk
-Oops-<versionName>-<abi>.apk.sha256
+Oops-<versionName>.apk
+Oops-<versionName>.apk.sha256
 ```
 
-Example for `versionName = 0.2.0` and `abi = arm64-v8a`:
+(The in-app updater also accepts `Oops-<versionName>-<abi>.apk` if multi-ABI assets are published.)
+
+Example for `versionName = 0.2.0`:
 
 ```text
-Oops-0.2.0-arm64-v8a.apk
-Oops-0.2.0-arm64-v8a.apk.sha256
+Oops-0.2.0.apk
+Oops-0.2.0.apk.sha256
 ```
 
 - Asset names must use the configured `APP_UPDATE_ASSET_PREFIX` (default `Oops`) and exact
