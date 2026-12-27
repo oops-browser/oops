@@ -23,11 +23,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -38,7 +41,7 @@ jobs:
           ANDROID_RELEASE_PROPERTIES: ${{ secrets.ANDROID_RELEASE_PROPERTIES }}
         run: |
           echo "$ANDROID_RELEASE_KEY" | base64 --decode > oops-release.jks
-          echo "$ANDROID_RELEASE_PROPERTIES" | base64 --decode > release.properties
+          echo "$ANDROID_RELEASE_PROPERTIES" | base64 --decode > signing.properties
 
       - name: Configure telemetry secrets
         env:
@@ -67,3 +70,7 @@ jobs:
           prerelease: true
           files: release-artifacts/*
           generate_release_notes: true
+
+      - name: Clean up signing and secret files
+        if: always()
+        run: rm -f oops-release.jks signing.properties secrets.properties

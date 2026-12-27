@@ -322,7 +322,7 @@ android {
 
     signingConfigs {
         create("release") {
-            val releaseProps = loadSecretProperties("release.properties") ?: localProperties
+            val releaseProps = loadSecretProperties("signing.properties") ?: localProperties
             val storePath = releaseProps.getProperty("key.store")?.trim().orEmpty()
             if (storePath.isNotEmpty()) {
                 storeFile = rootProject.file(storePath)
