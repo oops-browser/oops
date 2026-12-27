@@ -95,6 +95,11 @@ internal class GeckoBrowserCoordinatorGraph(
                 runtimeManager.setPreferredColorScheme(darkThemeConfig)
             }
         },
+        onConfigurationChangedCallback = { newConfig ->
+            mainThreadDispatcher.run {
+                runtimeManager.onConfigurationChanged(newConfig)
+            }
+        },
         invokeBypassReloadOnActiveTab = { bypassHttpsOnlyAndReload() },
         isRuntimeCreated = runtimeManager::hasRuntime,
         updateInitialSecurityConfig = runtimeManager::updateInitialSecurityConfig,
@@ -183,6 +188,7 @@ internal class GeckoBrowserCoordinatorGraph(
         ioDispatcher = ioDispatcher,
         onSessionBecameLive = {},
         telemetryRecorder = telemetryRecorder,
+        isEffectiveDarkTheme = runtimeManager::isEffectiveDarkTheme,
     )
 
     val navigationCoordinator: GeckoNavigationCoordinator = GeckoNavigationCoordinator(
@@ -203,6 +209,7 @@ internal class GeckoBrowserCoordinatorGraph(
                 isPrivate = false,
             )
         },
+        isEffectiveDarkTheme = runtimeManager::isEffectiveDarkTheme,
     )
 
     val tabOperationsCoordinator: GeckoTabOperationsCoordinator = GeckoTabOperationsCoordinator(
@@ -215,6 +222,7 @@ internal class GeckoBrowserCoordinatorGraph(
         thumbnailStore = thumbnailStore,
         mainThreadDispatcher = mainThreadDispatcher,
         onRemoveZoomPort = zoomExtensionBridge::removePort,
+        isEffectiveDarkTheme = runtimeManager::isEffectiveDarkTheme,
     )
 
     val findInPageHelper: GeckoFindInPageHelper = GeckoFindInPageHelper(

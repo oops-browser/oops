@@ -56,6 +56,7 @@ internal class GeckoSessionFactory(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val onSessionBecameLive: () -> Unit = {},
     private val telemetryRecorder: TelemetryRecorder = NoOpTelemetryRecorder,
+    private val isEffectiveDarkTheme: () -> Boolean = { false },
 ) {
     @Volatile
     private var sessionStateLoader: (suspend (String) -> String?)? = null
@@ -396,13 +397,20 @@ internal class GeckoSessionFactory(
                         // full live load with LoadUrlFlags.NONE (never BYPASS_CACHE, never a 1.5s stall).
                         stateHolder.armLoadRequestFeedbackSuppression(tabId, fallbackUrl)
                         session.load(
-                            GeckoSession.Loader()
-                                .uri(fallbackUrl)
-                                .flags(launchPlan?.loadFlags ?: RelaunchLoadPlan.LIVE_LOAD_FLAGS),
+                            GeckoColorSchemeHeaders.createLoader(
+                                url = fallbackUrl,
+                                isDarkTheme = isEffectiveDarkTheme(),
+                                flags = launchPlan?.loadFlags ?: RelaunchLoadPlan.LIVE_LOAD_FLAGS,
+                            ),
                         )
                     } else if (restoredState == null && fallbackUrl.isNotBlank()) {
                         stateHolder.armLoadRequestFeedbackSuppression(tabId, fallbackUrl)
-                        session.loadUri(fallbackUrl)
+                        session.load(
+                            GeckoColorSchemeHeaders.createLoader(
+                                url = fallbackUrl,
+                                isDarkTheme = isEffectiveDarkTheme(),
+                            ),
+                        )
                     }
                 } finally {
                     Trace.endSection()

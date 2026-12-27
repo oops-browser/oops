@@ -24,6 +24,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Process
 import android.os.StrictMode
@@ -172,6 +173,13 @@ class OopsApplication :
         warmUpEngine()
         startSessionObserving()
         scheduleDeferredVisualWork()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (isMainProcess() && mainProcessEntryPoint != null) {
+            resolveMainProcessEntryPoint().browserController().get().onConfigurationChanged(newConfig)
+        }
     }
 
     @Suppress("DEPRECATION")

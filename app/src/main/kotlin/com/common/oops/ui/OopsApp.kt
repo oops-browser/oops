@@ -123,13 +123,7 @@ internal fun resolveColdLaunchEntryMode(
     if (hasConsumedColdLaunch || !isStartupLoaded) return null
     return when {
         hasExternalViewIntentOnLaunch -> PostSplashEntryMode.DIRECT_LANDING
-
-        // A relaunched normal-mode page must show its cached preview immediately (FR-019);
-        // never cover it with the search sheet/keyboard just because auto-open is enabled.
-        hasRestoredPageOnLaunch -> PostSplashEntryMode.DIRECT_LANDING
-
         autoOpenKeyboardOnLaunch -> PostSplashEntryMode.AUTO_OPEN_SEARCH
-
         else -> PostSplashEntryMode.DIRECT_LANDING
     }
 }

@@ -15,6 +15,7 @@
  */
 package com.common.oops.core.browser.internal.controller
 
+import android.content.res.Configuration
 import com.common.oops.core.browser.BrowserPrivacyController
 import com.common.oops.core.browser.internal.delegates.OopsPermissionDelegate
 import com.common.oops.core.browser.internal.engine.GeckoRuntimeManager
@@ -78,6 +79,7 @@ internal class GeckoPrivacyPolicyCoordinator(
     },
     private val collectLiveSessions: () -> List<GeckoSession> = { emptyList() },
     private val applyPreferredColorScheme: (DarkThemeConfig) -> Unit = {},
+    private val onConfigurationChangedCallback: (Configuration) -> Unit = {},
     private val invokeBypassReloadOnActiveTab: () -> Unit = {},
     private val isRuntimeCreated: () -> Boolean = { true },
     private val updateInitialSecurityConfig: ((GeckoRuntimeManager.InitialRuntimeSecurityConfig) -> GeckoRuntimeManager.InitialRuntimeSecurityConfig) -> Unit = {},
@@ -175,6 +177,7 @@ internal class GeckoPrivacyPolicyCoordinator(
                 appliedRuntimeConfig = next
             }
         }
+        applyPreferredColorScheme(userData.darkThemeConfig)
     }
 
     private fun applyRuntimeConfigDelta(
@@ -380,6 +383,8 @@ internal class GeckoPrivacyPolicyCoordinator(
     }
 
     override fun setPreferredColorScheme(darkThemeConfig: DarkThemeConfig) = applyPreferredColorScheme(darkThemeConfig)
+
+    override fun onConfigurationChanged(newConfig: Configuration) = onConfigurationChangedCallback(newConfig)
 
     override fun allowHttpsOnlyBypassAndReload() = invokeBypassReloadOnActiveTab()
 

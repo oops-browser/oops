@@ -43,6 +43,10 @@ internal class GeckoTabSessionCoordinator(
         (view as? OopsGeckoView)?.applyFirstPaintCover(colorArgb)
     }
 
+    override fun setSurfaceBackdropColor(view: View, colorArgb: Int) {
+        (view as? OopsGeckoView)?.setSurfaceBackdropColor(colorArgb)
+    }
+
     override fun releaseView(view: View) {
         val geckoView = view as? OopsGeckoView ?: return
         if (attachedViewRef?.get() === geckoView) {

@@ -27,6 +27,8 @@ interface BrowserSurfaceHost {
 
     fun applyFirstPaintCover(view: View, colorArgb: Int) = Unit
 
+    fun setSurfaceBackdropColor(view: View, colorArgb: Int) = Unit
+
     fun attachView(view: View, selectedTabId: String?)
 
     fun releaseView(view: View) = Unit

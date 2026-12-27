@@ -18,6 +18,7 @@ package com.common.oops.core.browser.internal.controller
 import android.net.Uri
 import android.os.Trace
 import com.common.oops.core.browser.BrowserNavigationController
+import com.common.oops.core.browser.internal.engine.GeckoColorSchemeHeaders
 import com.common.oops.core.browser.internal.engine.GeckoSessionBridge
 import com.common.oops.core.browser.internal.engine.GeckoSessionFactory
 import com.common.oops.core.browser.internal.engine.GeckoSessionStatePolicy
@@ -59,6 +60,7 @@ internal class GeckoNavigationCoordinator(
     private val appScope: CoroutineScope,
     private val captureNavigationPreview: (String) -> Unit = {},
     private val onOpenNewTabUrl: (String) -> Unit = {},
+    private val isEffectiveDarkTheme: () -> Boolean = { false },
 ) : BrowserNavigationController {
     private val activationWatchdogs = ConcurrentHashMap<String, Job>()
     private val navigationGenerations = ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicLong>()
@@ -143,7 +145,12 @@ internal class GeckoNavigationCoordinator(
             if (isCurrentNavigationGeneration(targetId, generation)) {
                 Trace.beginSection("Oops:nav_load_dispatch")
                 try {
-                    session.loadUri(url)
+                    session.load(
+                        GeckoColorSchemeHeaders.createLoader(
+                            url = url,
+                            isDarkTheme = isEffectiveDarkTheme(),
+                        ),
+                    )
                 } finally {
                     Trace.endSection()
                 }
@@ -318,7 +325,12 @@ internal class GeckoNavigationCoordinator(
             if (currentUrl.isNotBlank()) {
                 mainThreadDispatcher.run {
                     if (session.isOpen) {
-                        session.loadUri(currentUrl)
+                        session.load(
+                            GeckoColorSchemeHeaders.createLoader(
+                                url = currentUrl,
+                                isDarkTheme = isEffectiveDarkTheme(),
+                            ),
+                        )
                     }
                 }
             }
@@ -411,12 +423,19 @@ internal class GeckoNavigationCoordinator(
             sessionBridge.applyDesktopModeSettings(session, enabled)
             when {
                 overrideUrl != null -> session.load(
-                    GeckoSession.Loader()
-                        .uri(overrideUrl)
-                        .flags(GeckoSession.LOAD_FLAGS_REPLACE_HISTORY),
+                    GeckoColorSchemeHeaders.createLoader(
+                        url = overrideUrl,
+                        isDarkTheme = isEffectiveDarkTheme(),
+                        flags = GeckoSession.LOAD_FLAGS_REPLACE_HISTORY,
+                    ),
                 )
 
-                !failingUrl.isNullOrBlank() -> session.loadUri(failingUrl)
+                !failingUrl.isNullOrBlank() -> session.load(
+                    GeckoColorSchemeHeaders.createLoader(
+                        url = failingUrl,
+                        isDarkTheme = isEffectiveDarkTheme(),
+                    ),
+                )
 
                 else -> session.reload()
             }
@@ -476,6 +495,7 @@ internal class GeckoNavigationCoordinator(
         Trace.beginSection("Oops:first_response")
         try {
             cancelActivationWatchdog(tabId)
+            stateHolder.siteSecurityController.onPageStart(tabId)
             val isSelected = synchronized(stateHolder.stateLock) {
                 stateHolder.stateStore.selectedTabId == tabId
             }

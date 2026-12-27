@@ -17,8 +17,10 @@ package com.common.oops.core.browser.internal.view
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Region
+import android.graphics.drawable.ColorDrawable
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -59,6 +61,7 @@ internal class OopsGeckoView @JvmOverloads constructor(
     private var velocityTracker: VelocityTracker? = null
     private var lastDynamicToolbarMaxHeightPx: Int = 0
     private var lastVerticalClippingPx: Int = 0
+    private var lastSurfaceBackdropColor: Int? = null
     private var cornerRadiusPx: Float = 0f
     private var scrollOnlyMode: Boolean = false
     private val locationOnScreenBuffer = IntArray(2)
@@ -88,7 +91,33 @@ internal class OopsGeckoView @JvmOverloads constructor(
     }
 
     fun applyFirstPaintCover(colorInt: Int) {
+        setSurfaceBackdropColor(colorInt)
         coverUntilFirstPaint(colorInt)
+    }
+
+    /**
+     * Keeps the host background, unpainted child surface background, and Gecko compositor clear
+     * color aligned with the active app theme surface instead of GeckoView's hardcoded
+     * `Color.WHITE` default so cross-document navigations never blip white in dark mode.
+     */
+    fun setSurfaceBackdropColor(colorInt: Int) {
+        val changed = lastSurfaceBackdropColor != colorInt
+        lastSurfaceBackdropColor = colorInt
+        if (changed) {
+            setBackgroundColor(colorInt)
+        }
+        // Only replace the child surface background if GeckoView still holds its hardcoded
+        // Color.WHITE init background; never draw an opaque color over an uncovered live surface.
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            val bgColor = (child.background as? ColorDrawable)?.color
+            if (bgColor == Color.WHITE && colorInt != Color.WHITE) {
+                child.setBackgroundColor(colorInt)
+            }
+        }
+        if (changed) {
+            session?.compositorController?.clearColor = colorInt
+        }
     }
 
     /**
@@ -104,6 +133,9 @@ internal class OopsGeckoView @JvmOverloads constructor(
 
     override fun setSession(session: GeckoSession) {
         super.setSession(session)
+        lastSurfaceBackdropColor?.let { colorInt ->
+            session.compositorController.clearColor = colorInt
+        }
         // Reset cached origin because a prior layout while session was null skipped GeckoView's
         // Display.onGlobalLayout() update, and Display.acquire() skips it while the surface is invalid.
         lastSyncedScreenX = Int.MIN_VALUE
@@ -188,8 +220,17 @@ internal class OopsGeckoView @JvmOverloads constructor(
 
     override fun onViewAdded(child: View?) {
         super.onViewAdded(child)
-        if (child != null && cornerRadiusPx > 0f) {
-            applyCornerOutline(child)
+        if (child != null) {
+            if (cornerRadiusPx > 0f) {
+                applyCornerOutline(child)
+            }
+            val backdropColor = lastSurfaceBackdropColor
+            if (backdropColor != null &&
+                backdropColor != Color.WHITE &&
+                (child.background as? ColorDrawable)?.color == Color.WHITE
+            ) {
+                child.setBackgroundColor(backdropColor)
+            }
         }
     }
 

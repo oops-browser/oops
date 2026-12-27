@@ -272,8 +272,12 @@ private fun WebsiteIdentityCard(
     val resolvedTitle = pageTitle.trim()
         .ifEmpty { hostFallback.trim() }
         .ifEmpty { stringResource(R.string.feature_browser_impl_untitled_page) }
+    val isInsecure = securityState == ConnectionSecurityState.INSECURE ||
+        securityState == ConnectionSecurityState.WARNING_MIXED_OR_EXCEPTION
     val issuer = certificateIssuer?.trim().orEmpty()
     val subtitleText = when {
+        isInsecure -> stringResource(R.string.feature_browser_impl_security_connection_insecure)
+
         issuer.isNotEmpty() -> stringResource(R.string.feature_browser_impl_security_verified_by, issuer)
 
         securityState == ConnectionSecurityState.SECURE_VERIFIED ||
@@ -285,9 +289,6 @@ private fun WebsiteIdentityCard(
 
         else -> stringResource(R.string.feature_browser_impl_security_connection_insecure)
     }
-
-    val isInsecure = securityState == ConnectionSecurityState.INSECURE ||
-        securityState == ConnectionSecurityState.WARNING_MIXED_OR_EXCEPTION
 
     SegmentedListItem(
         onClick = {},

@@ -15,6 +15,7 @@
  */
 package com.common.oops.core.browser
 
+import android.content.res.Configuration
 import com.common.oops.core.model.data.AdBlockerPolicy
 import com.common.oops.core.model.data.BrowsingDataCategory
 import com.common.oops.core.model.data.CookieBannerMode
@@ -45,6 +46,8 @@ interface BrowserPrivacyController {
     fun setCookieBannerMode(normalMode: CookieBannerMode, privateMode: CookieBannerMode) = Unit
 
     fun setPreferredColorScheme(darkThemeConfig: DarkThemeConfig) = Unit
+
+    fun onConfigurationChanged(newConfig: Configuration) = Unit
 
     fun setAdBlockerPolicy(policy: AdBlockerPolicy) = Unit
 

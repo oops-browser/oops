@@ -65,6 +65,8 @@ internal class GeckoSiteSecurityController(
 
     fun isHttpsOnlyExempt(tabId: String, host: String): Boolean = stateTracker.isHttpsOnlyExempt(tabId, host)
 
+    fun onPageStart(tabId: String) = stateTracker.onPageStart(tabId)
+
     fun onLocationChange(
         tabId: String,
         url: String,
