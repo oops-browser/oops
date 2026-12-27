@@ -6,11 +6,12 @@
 
 <p align="center">
   <strong><a href="https://github.com/oops-browser/oops/releases/latest">Download</a></strong> ·
+  <a href="https://oops-browser.github.io/">Website</a> ·
   <a href="https://github.com/oops-browser/oops/releases">Releases</a> ·
   <a href="docs/Architecture.md">Architecture</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a> ·
-  <a href="https://oops-browser.github.io/oops/legal/">Privacy</a>
+  <a href="https://oops-browser.github.io/privacy/">Privacy</a>
 </p>
 
 > [!WARNING]
