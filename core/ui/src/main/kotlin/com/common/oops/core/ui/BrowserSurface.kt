@@ -51,8 +51,11 @@ fun BrowserSurface(
             callbacks.createSurfaceView(context).apply {
                 stateHolder.bindView(this, callbacks)
                 visibility = if (isContentVisible) View.VISIBLE else View.INVISIBLE
+                val coverArgb = coverColor.toArgb()
+                stateHolder.lastBackdropColorArgb = coverArgb
+                callbacks.onUpdateSurfaceBackdropColor(this, coverArgb)
                 if (!hasPaintedFirstFrame) {
-                    callbacks.applyFirstPaintCover(this, coverColor.toArgb())
+                    callbacks.applyFirstPaintCover(this, coverArgb)
                 }
                 stateHolder.lastCoverAppliedTabId = selectedTabId
                 stateHolder.lastCoverHadPaintedFrame = hasPaintedFirstFrame
@@ -85,12 +88,17 @@ fun BrowserSurface(
                 stateHolder.lastAttachedTabId = selectedTabId
                 callbacks.attachView(view, selectedTabId)
             }
+            val coverArgb = coverColor.toArgb()
+            if (stateHolder.lastBackdropColorArgb != coverArgb) {
+                stateHolder.lastBackdropColorArgb = coverArgb
+                callbacks.onUpdateSurfaceBackdropColor(view, coverArgb)
+            }
             // Apply `coverUntilFirstPaint` only on initial view creation or when switching to a
             // different unrendered tab — never re-arm it mid-session on the same already-attached
             // tab, or in-place link taps, Back, and relaunch flash a solid dark cover over the
             // previous rendered page.
             if (!hasPaintedFirstFrame && stateHolder.lastCoverAppliedTabId != selectedTabId) {
-                callbacks.applyFirstPaintCover(view, coverColor.toArgb())
+                callbacks.applyFirstPaintCover(view, coverArgb)
             }
             stateHolder.lastCoverAppliedTabId = selectedTabId
             stateHolder.lastCoverHadPaintedFrame = hasPaintedFirstFrame

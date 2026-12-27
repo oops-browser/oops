@@ -18,6 +18,7 @@ package com.common.oops.core.browser.internal.security
 import com.common.oops.core.model.browser.ConnectionSecurityState
 import com.common.oops.core.model.browser.CookieBannerPageStatus
 import com.common.oops.core.model.browser.SiteSecurityInfo
+import com.common.oops.core.model.browser.isSameDocumentFragmentNavigation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +37,7 @@ internal class SiteSecurityStateTracker(
     private val getSelectedTabId: () -> String?,
 ) {
     private val securityByTabId = ConcurrentHashMap<String, SiteSecurityInfo>()
+    private val lastVerifiedSecurityByTabId = ConcurrentHashMap<String, SiteSecurityInfo>()
     private val locationUrlByTabId = ConcurrentHashMap<String, String>()
     private val geckoBlockedByTabId = ConcurrentHashMap<String, Int>()
     private val ublockBlockedByTabId = ConcurrentHashMap<String, Int>()
@@ -53,6 +55,7 @@ internal class SiteSecurityStateTracker(
 
     fun onTabClosed(tabId: String) {
         securityByTabId.remove(tabId)
+        lastVerifiedSecurityByTabId.remove(tabId)
         locationUrlByTabId.remove(tabId)
         geckoBlockedByTabId.remove(tabId)
         ublockBlockedByTabId.remove(tabId)
@@ -82,16 +85,24 @@ internal class SiteSecurityStateTracker(
             httpsOnlyExceptionsByTabId[tabId]?.contains(normalizedHost) == true
     }
 
+    fun onPageStart(tabId: String) {
+        lastVerifiedSecurityByTabId.remove(tabId)
+    }
+
     fun onLocationChange(
         tabId: String,
         url: String,
         perms: List<ContentPermission>,
         isPrivate: Boolean,
     ): String {
+        val previousUrl = locationUrlByTabId[tabId].orEmpty()
+        val existing = securityByTabId[tabId]
+        val isSameDocumentUpdate = existing != null &&
+            previousUrl.isNotBlank() &&
+            (previousUrl == url || isSameDocumentFragmentNavigation(previousUrl, url))
+
         locationPermsByTabId[tabId] = perms
         locationUrlByTabId[tabId] = url
-        geckoBlockedByTabId[tabId] = 0
-        ublockBlockedByTabId[tabId] = 0
         val host = SiteSecurityMapper.extractHost(url)
         val isInternal = SiteSecurityMapper.isInternalUrl(url)
         val origin = if (isInternal) "" else SessionPermissionStore.extractOrigin(url)
@@ -100,15 +111,44 @@ internal class SiteSecurityStateTracker(
             it.permission == PERMISSION_TRACKING && it.value == ContentPermission.VALUE_ALLOW
         }
 
-        // Security invariant: always reset TLS securityState, certificateIssuer, certificateSubject,
-        // and tracker/cookie counts on navigation so previous-page cert details never leak forward.
+        // Preserve verified TLS identity across same-URL/fragment location callbacks (e.g.
+        // history.replaceState) where Gecko does not re-emit onSecurityChange.
+        if (isSameDocumentUpdate) {
+            val updated = existing.copy(
+                isTrackingProtectionException = isTrackingExempt,
+                isPrivate = isPrivate,
+            )
+            putAndPublish(tabId, updated)
+            return baseDomain
+        }
+
+        geckoBlockedByTabId[tabId] = 0
+        ublockBlockedByTabId[tabId] = 0
+
+        // If onSecurityChange already arrived for this exact canonical origin during the current
+        // document load (before onLocationChange), retain it rather than clobbering it back to
+        // INSECURE. Cross-origin and HTTP navigations never match and always reset cleanly.
+        val canonicalUrlOrigin = canonicalOrigin(origin)
+        val verifiedForOrigin = lastVerifiedSecurityByTabId[tabId]?.takeIf { candidate ->
+            !isInternal &&
+                canonicalUrlOrigin.isNotEmpty() &&
+                canonicalOrigin(candidate.origin) == canonicalUrlOrigin
+        }
+
+        // Security invariant: reset TLS securityState, certificateIssuer, certificateSubject,
+        // and tracker/cookie counts on navigation unless onSecurityChange already verified this
+        // exact canonical origin for the active document load.
         val resetInfo = SiteSecurityInfo(
             origin = origin,
             host = if (isInternal) "" else host,
             baseDomain = baseDomain,
-            securityState = if (isInternal) ConnectionSecurityState.INTERNAL else ConnectionSecurityState.INSECURE,
-            certificateIssuer = null,
-            certificateSubject = null,
+            securityState = when {
+                isInternal -> ConnectionSecurityState.INTERNAL
+                verifiedForOrigin != null -> verifiedForOrigin.securityState
+                else -> ConnectionSecurityState.INSECURE
+            },
+            certificateIssuer = if (isInternal) null else verifiedForOrigin?.certificateIssuer,
+            certificateSubject = if (isInternal) null else verifiedForOrigin?.certificateSubject,
             isTrackingProtectionException = isTrackingExempt,
             blockedTrackerCount = 0,
             loadedTrackerCount = 0,
@@ -134,6 +174,14 @@ internal class SiteSecurityStateTracker(
             securityInfo = securityInfo,
             existing = securityByTabId[tabId],
         )
+        if (mapped.securityState == ConnectionSecurityState.SECURE_VERIFIED ||
+            mapped.securityState == ConnectionSecurityState.SECURE_IDENTIFIED ||
+            mapped.securityState == ConnectionSecurityState.WARNING_MIXED_OR_EXCEPTION
+        ) {
+            lastVerifiedSecurityByTabId[tabId] = mapped
+        } else {
+            lastVerifiedSecurityByTabId.remove(tabId)
+        }
         putAndPublish(tabId, mapped)
     }
 
@@ -239,5 +287,18 @@ internal class SiteSecurityStateTracker(
     ) {
         val current = securityByTabId[tabId] ?: return
         putAndPublish(tabId, transform(current))
+    }
+
+    private fun canonicalOrigin(origin: String): String {
+        val normalized = SessionPermissionStore.extractOrigin(origin)
+        return when {
+            normalized.endsWith(":443") && normalized.startsWith("https://") ->
+                normalized.removeSuffix(":443")
+
+            normalized.endsWith(":80") && normalized.startsWith("http://") ->
+                normalized.removeSuffix(":80")
+
+            else -> normalized
+        }
     }
 }

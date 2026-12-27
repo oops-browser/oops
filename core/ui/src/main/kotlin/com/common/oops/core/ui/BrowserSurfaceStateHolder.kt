@@ -35,6 +35,7 @@ class BrowserSurfaceStateHolder {
     internal var lastScrollOnlyMode: Boolean = false
     internal var lastCoverAppliedTabId: String? = null
     internal var lastCoverHadPaintedFrame: Boolean = true
+    internal var lastBackdropColorArgb: Int? = null
 
     fun setCornerRadiusPx(radiusPx: Float) {
         val clamped = radiusPx.coerceAtLeast(0f)

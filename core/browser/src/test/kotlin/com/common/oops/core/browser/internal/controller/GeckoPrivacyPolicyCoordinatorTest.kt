@@ -15,6 +15,7 @@
  */
 package com.common.oops.core.browser.internal.controller
 
+import android.content.res.Configuration
 import com.common.oops.core.browser.internal.engine.EngineSessionAdapter
 import com.common.oops.core.browser.internal.engine.EngineStorageGateway
 import com.common.oops.core.browser.internal.engine.MainThreadDispatcher
@@ -26,7 +27,9 @@ import com.common.oops.core.browser.internal.extensions.GeckoAdBlockerExtensionB
 import com.common.oops.core.browser.internal.extensions.GeckoForceDarkExtensionBridge
 import com.common.oops.core.browser.internal.security.GeckoSiteSecurityController
 import com.common.oops.core.browser.internal.security.SessionPermissionStore
+import com.common.oops.core.model.data.DarkThemeConfig
 import com.common.oops.core.model.data.HttpsOnlyMode
+import com.common.oops.core.model.data.UserData
 import dagger.Lazy
 import kotlinx.coroutines.test.TestScope
 import org.junit.Test
@@ -90,9 +93,32 @@ class GeckoPrivacyPolicyCoordinatorTest {
         assertEquals(HttpsOnlyMode.ALL_TABS, appliedModes.last())
     }
 
+    @Test
+    fun `primeInitialRuntimeConfig seeds preferredColorScheme and forwards configuration changes`() {
+        val appliedColorSchemes = mutableListOf<DarkThemeConfig>()
+        val forwardedConfigs = mutableListOf<Configuration>()
+        val coordinator = createCoordinator(
+            appliedModes = mutableListOf(),
+            dispatchedLoads = mutableListOf(),
+            applyPreferredColorScheme = { appliedColorSchemes += it },
+            onConfigurationChangedCallback = { forwardedConfigs += it },
+            isRuntimeCreated = { false },
+        )
+
+        coordinator.primeInitialRuntimeConfig(UserData(darkThemeConfig = DarkThemeConfig.DARK))
+        val config = Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES }
+        coordinator.onConfigurationChanged(config)
+
+        assertEquals(listOf(DarkThemeConfig.DARK), appliedColorSchemes)
+        assertEquals(listOf(config), forwardedConfigs)
+    }
+
     private fun createCoordinator(
         appliedModes: MutableList<HttpsOnlyMode>,
         dispatchedLoads: MutableList<String>,
+        applyPreferredColorScheme: (DarkThemeConfig) -> Unit = {},
+        onConfigurationChangedCallback: (Configuration) -> Unit = {},
+        isRuntimeCreated: () -> Boolean = { true },
     ): GeckoPrivacyPolicyCoordinator {
         val scope = TestScope()
         val dispatcher = object : MainThreadDispatcher {
@@ -144,6 +170,9 @@ class GeckoPrivacyPolicyCoordinatorTest {
             forceDarkBridge = forceDarkBridge,
             applyRuntimeHttpsOnlyMode = { mode -> appliedModes += mode },
             dispatchBypassLoad = { _, url -> dispatchedLoads += url },
+            applyPreferredColorScheme = applyPreferredColorScheme,
+            onConfigurationChangedCallback = onConfigurationChangedCallback,
+            isRuntimeCreated = isRuntimeCreated,
         )
     }
 }

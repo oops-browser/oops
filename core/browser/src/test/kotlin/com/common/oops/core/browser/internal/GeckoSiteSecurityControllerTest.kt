@@ -256,12 +256,66 @@ class GeckoSiteSecurityControllerTest {
         assertThat(controller.activeSiteSecurityState.value?.blockedTrackerCount).isEqualTo(0)
     }
 
+    @Test
+    fun `preserves verified TLS across same-document updates and pre-location security callbacks while resetting on origin change`() = runTest {
+        val controller = GeckoSiteSecurityController(
+            storageGateway = FakeEngineStorageGateway(),
+            sessionPermissionStore = SessionPermissionStore(),
+            appScope = TestScope(testScheduler),
+            getSelectedTabId = { "tab-1" },
+        )
+
+        // onSecurityChange arrives before onLocationChange for the same HTTPS origin.
+        controller.onPageStart("tab-1")
+        controller.onSecurityChange(
+            tabId = "tab-1",
+            url = "https://www.theverge.com/",
+            isPrivate = false,
+            securityInfo = securityInfo(
+                isSecure = true,
+                securityMode = GeckoSession.ProgressDelegate.SecurityInformation.SECURITY_MODE_VERIFIED,
+                origin = "https://www.theverge.com:443",
+            ),
+        )
+        controller.onLocationChange("tab-1", "https://www.theverge.com/", emptyList(), isPrivate = false)
+        assertThat(controller.activeSiteSecurityState.value?.securityState).isEqualTo(ConnectionSecurityState.SECURE_VERIFIED)
+
+        // Trackers and verified TLS persist across same-URL/fragment updates (e.g. replaceState).
+        controller.onContentBlocked(
+            "tab-1",
+            ContentBlocking.BlockEvent("https://tracker.test/a.js", ContentBlocking.AntiTracking.AD, 0, 0, true),
+        )
+        controller.onLocationChange("tab-1", "https://www.theverge.com/#top", emptyList(), isPrivate = false)
+        assertThat(controller.activeSiteSecurityState.value?.securityState).isEqualTo(ConnectionSecurityState.SECURE_VERIFIED)
+        assertThat(controller.activeSiteSecurityState.value?.blockedTrackerCount).isEqualTo(1)
+
+        // A new document start clears cached TLS so stale state never carries into a new load.
+        controller.onPageStart("tab-1")
+        controller.onLocationChange("tab-1", "https://www.theverge.com/tech", emptyList(), isPrivate = false)
+        assertThat(controller.activeSiteSecurityState.value?.securityState).isEqualTo(ConnectionSecurityState.INSECURE)
+
+        // Cross-origin navigation always resets cleanly.
+        controller.onSecurityChange(
+            tabId = "tab-1",
+            url = "https://www.theverge.com/tech",
+            isPrivate = false,
+            securityInfo = securityInfo(
+                isSecure = true,
+                securityMode = GeckoSession.ProgressDelegate.SecurityInformation.SECURITY_MODE_VERIFIED,
+                origin = "https://www.theverge.com",
+            ),
+        )
+        controller.onLocationChange("tab-1", "https://other.example/", emptyList(), isPrivate = false)
+        assertThat(controller.activeSiteSecurityState.value?.securityState).isEqualTo(ConnectionSecurityState.INSECURE)
+    }
+
     private fun securityInfo(
         isSecure: Boolean,
         isException: Boolean = false,
         securityMode: Int = GeckoSession.ProgressDelegate.SecurityInformation.SECURITY_MODE_UNKNOWN,
         mixedModeActive: Int = 0,
         mixedModePassive: Int = 0,
+        origin: String? = null,
     ): GeckoSession.ProgressDelegate.SecurityInformation {
         val info = object : GeckoSession.ProgressDelegate.SecurityInformation() {}
         GeckoSession.ProgressDelegate.SecurityInformation::class.java.apply {
@@ -284,6 +338,12 @@ class GeckoSiteSecurityControllerTest {
             getDeclaredField("mixedModePassive").apply {
                 isAccessible = true
                 setInt(info, mixedModePassive)
+            }
+            if (origin != null) {
+                getDeclaredField("origin").apply {
+                    isAccessible = true
+                    set(info, origin)
+                }
             }
         }
         return info

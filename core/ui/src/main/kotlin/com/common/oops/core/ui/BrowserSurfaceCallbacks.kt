@@ -29,6 +29,7 @@ data class BrowserSurfaceCallbacks(
     val applyFirstPaintCover: (View, Int) -> Unit,
     val attachView: (View, String?) -> Unit,
     val releaseView: (View) -> Unit,
+    val onUpdateSurfaceBackdropColor: (View, Int) -> Unit = { _, _ -> },
     val onUpdateCornerRadiusPx: (View, Float) -> Unit = { _, _ -> },
     val onUpdateDynamicToolbarMaxHeight: (View, Int) -> Unit = { _, _ -> },
     val onUpdateVerticalClipping: (View, Int) -> Unit = { _, _ -> },

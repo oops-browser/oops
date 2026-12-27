@@ -16,6 +16,7 @@
 package com.common.oops.core.browser.internal.engine
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Trace
 import com.common.oops.core.browser.internal.security.TrackingProtectionMapper
 import com.common.oops.core.model.browser.SpeculativeIntent
@@ -45,6 +46,10 @@ internal class GeckoRuntimeManager @Inject constructor(
 
     @Volatile
     private var preferredColorScheme: Int = GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
+
+    @Volatile
+    private var systemNightMode: Int =
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
 
     @Volatile
     private var initialConfigSnapshot: InitialRuntimeConfigSnapshot = InitialRuntimeConfigSnapshot.FAIL_CLOSED_DEFAULTS
@@ -225,11 +230,20 @@ internal class GeckoRuntimeManager @Inject constructor(
         current.settings.locales = locales
     }
 
+    fun isEffectiveDarkTheme(): Boolean = GeckoColorSchemeHeaders.resolveEffectiveDarkTheme(
+        preferredColorScheme = preferredColorScheme,
+        systemUiMode = systemNightMode,
+    )
+
+    fun onConfigurationChanged(newConfig: Configuration) {
+        systemNightMode = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        runtime?.configurationChanged(newConfig)
+    }
+
     fun setPreferredColorScheme(darkThemeConfig: DarkThemeConfig) {
-        val scheme = when (darkThemeConfig) {
-            DarkThemeConfig.FOLLOW_SYSTEM -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
-            DarkThemeConfig.LIGHT -> GeckoRuntimeSettings.COLOR_SCHEME_LIGHT
-            DarkThemeConfig.DARK -> GeckoRuntimeSettings.COLOR_SCHEME_DARK
+        val scheme = GeckoColorSchemeHeaders.toGeckoColorScheme(darkThemeConfig)
+        if (preferredColorScheme == scheme && runtime?.settings?.preferredColorScheme == scheme) {
+            return
         }
         preferredColorScheme = scheme
         runtime?.settings?.preferredColorScheme = scheme

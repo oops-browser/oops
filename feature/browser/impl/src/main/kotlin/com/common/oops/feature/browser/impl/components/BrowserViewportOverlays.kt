@@ -135,6 +135,7 @@ internal fun ControllerBrowserSurface(
             applyFirstPaintCover = surfaceHost::applyFirstPaintCover,
             attachView = surfaceHost::attachView,
             releaseView = surfaceHost::releaseView,
+            onUpdateSurfaceBackdropColor = surfaceHost::setSurfaceBackdropColor,
             onUpdateCornerRadiusPx = surfaceHost::setCornerRadiusPx,
             onUpdateDynamicToolbarMaxHeight = surfaceHost::setDynamicToolbarMaxHeightPx,
             onUpdateVerticalClipping = surfaceHost::setVerticalClippingPx,

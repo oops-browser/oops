@@ -18,6 +18,7 @@ package com.common.oops.core.browser.internal.controller
 import android.content.ComponentCallbacks2
 import android.os.Trace
 import com.common.oops.core.browser.BrowserTabController
+import com.common.oops.core.browser.internal.engine.GeckoColorSchemeHeaders
 import com.common.oops.core.browser.internal.engine.GeckoSessionAdapter
 import com.common.oops.core.browser.internal.engine.GeckoSessionFactory
 import com.common.oops.core.browser.internal.engine.GeckoSessionStatePolicy
@@ -67,6 +68,7 @@ internal class GeckoTabOperationsCoordinator(
     private val syncAttachedViewForTab: (String?) -> Unit = { tabId -> sessionCoordinator.syncAttachedView(tabId) },
     private val deleteThumbnailFiles: (List<String>) -> Unit = { ids -> thumbnailStore.deleteThumbnails(ids) },
     private val onRemoveZoomPort: (String) -> Unit = {},
+    private val isEffectiveDarkTheme: () -> Boolean = { false },
 ) : BrowserTabController {
     override val tabsState: StateFlow<BrowserTabsSnapshot> = stateHolder.tabsState
 
@@ -125,7 +127,14 @@ internal class GeckoTabOperationsCoordinator(
                 stateHolder.armLoadRequestFeedbackSuppression(created.id, url)
                 Trace.beginSection("Oops:opentab_load_dispatch")
                 try {
-                    mainThreadDispatcher.run { sessionForLoad.loadUri(url) }
+                    mainThreadDispatcher.run {
+                        sessionForLoad.load(
+                            GeckoColorSchemeHeaders.createLoader(
+                                url = url,
+                                isDarkTheme = isEffectiveDarkTheme(),
+                            ),
+                        )
+                    }
                 } finally {
                     Trace.endSection()
                 }
@@ -317,7 +326,12 @@ internal class GeckoTabOperationsCoordinator(
         }
         mainThreadDispatcher.run {
             if (session.isOpen) {
-                session.loadUri(url)
+                session.load(
+                    GeckoColorSchemeHeaders.createLoader(
+                        url = url,
+                        isDarkTheme = isEffectiveDarkTheme(),
+                    ),
+                )
             }
         }
         sessionCoordinator.syncAttachedView(selectedId)
