@@ -72,7 +72,7 @@ You need **JDK 17+** and **Android SDK** (`compileSdk 37`, `minSdk 26`). Debug b
 ./gradlew testDebugUnitTest :app:assembleDebug --no-daemon
 ```
 
-Pass `-Poops.abiTarget=x86_64` for emulators (or `all` for every ABI). Release builds read `secrets.properties` and `release.properties` (both gitignored) — never commit keys or keystores.
+Pass `-Poops.abiTarget=x86_64` for emulators (or `all` for every ABI). Release builds read `secrets.properties` and `signing.properties` (both gitignored) — never commit keys or keystores.
 
 Oops follows a layered reactive architecture (`:app`, `:feature:*:{api,impl}`, `:core:*`). See [docs/Architecture.md](docs/Architecture.md).
 

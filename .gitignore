@@ -31,6 +31,7 @@ report/
 local.properties
 secrets.properties
 release.properties
+signing.properties
 *.jks
 *.keystore
 
