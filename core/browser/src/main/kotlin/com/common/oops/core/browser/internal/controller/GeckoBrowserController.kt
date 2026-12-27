@@ -156,6 +156,8 @@ internal class GeckoBrowserController private constructor(
 
     internal fun recoverCrashedTabIfNeeded(tabId: String) = graph.tabOperationsCoordinator.recoverCrashedTabIfNeeded(tabId)
 
+    internal fun isNavigationFeedbackActive(tabId: String): Boolean = graph.navigationCoordinator.isNavigationFeedbackActive(tabId)
+
     internal fun onNavigationRequested(tabId: String, trigger: NavigationTrigger) = graph.navigationCoordinator.onNavigationRequested(tabId, trigger)
 
     internal fun onNonPageAction(tabId: String) = graph.navigationCoordinator.onNonPageAction(tabId)

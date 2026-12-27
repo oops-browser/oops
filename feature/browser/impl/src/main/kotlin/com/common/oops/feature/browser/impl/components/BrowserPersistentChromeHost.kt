@@ -459,7 +459,7 @@ private fun BrowserChromeOverlayLayerSlot(
         onOpenSettings = onOpenSettings,
         onShowSnackbar = onShowSnackbar,
         onAllOverlayExitsFinished = {
-            if (!overlayState.hasModalSheetOpen) {
+            if (!viewModel.overlayUiState.value.hasModalSheetOpen) {
                 keepOverlayMountedForExit = false
             }
         },

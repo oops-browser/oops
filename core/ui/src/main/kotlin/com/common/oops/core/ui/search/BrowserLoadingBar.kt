@@ -36,7 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
@@ -50,6 +50,7 @@ import com.common.oops.core.ui.rememberAreAnimationsEnabled
 import kotlinx.coroutines.flow.StateFlow
 
 private val LoadingBarHeight = 3.dp
+private const val INITIAL_VISIBLE_FRACTION = 0.06f
 private const val MIN_VISIBLE_FRACTION = 0.12f
 private const val PRE_FIRST_RESPONSE_FRACTION = 0.22f
 private const val PRE_FIRST_RESPONSE_DURATION_MS = 1_600
@@ -113,14 +114,15 @@ fun BrowserLoadingBar(
     LaunchedEffect(isLoading, clampedProgress, animationsEnabled) {
         if (isLoading && clampedProgress < 100) {
             if (!visible) {
-                progressFraction.snapTo(0f)
+                progressFraction.snapTo(INITIAL_VISIBLE_FRACTION)
                 visible = true
             }
-            val targetFraction = if (clampedProgress > 0) {
+            val rawTargetFraction = if (clampedProgress > 0) {
                 clampedProgress / 100f
             } else {
                 MIN_VISIBLE_FRACTION
             }
+            val targetFraction = rawTargetFraction.coerceAtLeast(progressFraction.value)
             if (animationsEnabled) {
                 progressFraction.animateTo(
                     targetValue = targetFraction,
@@ -130,7 +132,7 @@ fun BrowserLoadingBar(
                     // Gently advance while waiting for TTFB / `onPageStart` so the indicator
                     // clearly communicates active loading instead of stalling as a tiny dot.
                     progressFraction.animateTo(
-                        targetValue = PRE_FIRST_RESPONSE_FRACTION,
+                        targetValue = PRE_FIRST_RESPONSE_FRACTION.coerceAtLeast(progressFraction.value),
                         animationSpec = tween(
                             durationMillis = PRE_FIRST_RESPONSE_DURATION_MS,
                             easing = CompletionEasing,
@@ -185,23 +187,25 @@ fun BrowserLoadingBar(
                 .fillMaxWidth()
                 .height(LoadingBarHeight)
                 .clipToBounds()
-                .drawBehind {
+                .drawWithCache {
                     val brush = Brush.horizontalGradient(colors = gradientColors)
-                    val strokePx = size.height
-                    val halfStroke = strokePx * 0.5f
-                    val cy = size.height * 0.5f
-                    val fraction = progressFraction.value.coerceIn(0f, 1f)
-                    if (size.width <= 0f || strokePx <= 0f || fraction <= 0f) return@drawBehind
-                    val startX = halfStroke
-                    val endX = (size.width * fraction - halfStroke).coerceAtLeast(startX)
-                    if (endX > startX) {
-                        drawLine(
-                            brush = brush,
-                            start = Offset(startX, cy),
-                            end = Offset(endX, cy),
-                            strokeWidth = strokePx,
-                            cap = StrokeCap.Round,
-                        )
+                    onDrawBehind {
+                        val strokePx = size.height
+                        val halfStroke = strokePx * 0.5f
+                        val cy = size.height * 0.5f
+                        val fraction = progressFraction.value.coerceIn(0f, 1f)
+                        if (size.width <= 0f || strokePx <= 0f || fraction <= 0f) return@onDrawBehind
+                        val startX = halfStroke
+                        val endX = (size.width * fraction - halfStroke).coerceAtLeast(startX)
+                        if (endX > startX) {
+                            drawLine(
+                                brush = brush,
+                                start = Offset(startX, cy),
+                                end = Offset(endX, cy),
+                                strokeWidth = strokePx,
+                                cap = StrokeCap.Round,
+                            )
+                        }
                     }
                 },
         )

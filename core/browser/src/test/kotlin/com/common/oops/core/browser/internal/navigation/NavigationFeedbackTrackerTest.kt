@@ -182,9 +182,36 @@ class NavigationFeedbackTrackerTest {
         assertFalse(nonPage.showLoadingIndicator)
         assertFalse(nonPage.allowColdStartCover)
         assertEquals(0L, tracker.currentEventId("tab-1"))
+        assertFalse(tracker.isActive("tab-1"))
         assertNull(tracker.onCompletion("unknown", success = true, progressStop = 100))
         assertNull(tracker.settle("unknown"))
         assertNull(tracker.onProgress("unknown", 50))
+    }
+
+    @Test
+    fun `active progress after idle or completing re-enters EngineLoading and updates isActive`() {
+        val tracker = NavigationFeedbackTracker()
+        activate(tracker, trigger = NavigationTrigger.LinkTap)
+        assertTrue(tracker.isActive("tab-1"))
+        val settled = tracker.settle("tab-1")
+        assertNotNull(settled)
+        assertEquals(NavigationPhase.Idle, settled.phase)
+        assertFalse(tracker.isActive("tab-1"))
+
+        val resumed = tracker.onProgress("tab-1", progress = 42)
+        assertNotNull(resumed)
+        assertEquals(NavigationPhase.EngineLoading, resumed.phase)
+        assertTrue(resumed.showLoadingIndicator)
+        assertFalse(resumed.suppressIndicatorForSubFrame)
+        assertEquals(42, resumed.progress)
+        assertTrue(tracker.isActive("tab-1"))
+
+        // Completion (0 or 100) from Idle must not re-show the indicator.
+        tracker.settle("tab-1")
+        val stillIdle = tracker.onProgress("tab-1", progress = 100)
+        assertNotNull(stillIdle)
+        assertEquals(NavigationPhase.Idle, stillIdle.phase)
+        assertFalse(stillIdle.showLoadingIndicator)
     }
 
     @Test

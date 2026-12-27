@@ -126,10 +126,23 @@ internal class NavigationFeedbackTracker {
         if (eventId != null && eventId < current.lastEventId) return null
         if (eventId != null && eventId > current.lastEventId) return null
         val state = current.state
-        if (state.phase == NavigationPhase.Idle || state.phase == NavigationPhase.Completing) {
-            return state
-        }
         val clamped = progress.coerceIn(0, 100)
+        if (state.phase == NavigationPhase.Idle || state.phase == NavigationPhase.Completing) {
+            // Re-enter EngineLoading if Gecko emits active progress (1..99) after a watchdog
+            // settle or redirect without a preceding onPageStart callback.
+            if (clamped !in 1..99 || state.trigger == NavigationTrigger.NonPageAction) {
+                return state
+            }
+            val next = state.copy(
+                trigger = state.trigger ?: NavigationTrigger.LinkTap,
+                phase = NavigationPhase.EngineLoading,
+                showLoadingIndicator = true,
+                suppressIndicatorForSubFrame = false,
+                progress = clamped,
+            ).normalized()
+            lifecycleByTab[tabId] = current.copy(state = next)
+            return next
+        }
         if (state.progress == clamped) return state
         val next = state.copy(progress = clamped).normalized()
         lifecycleByTab[tabId] = current.copy(state = next)
@@ -195,6 +208,11 @@ internal class NavigationFeedbackTracker {
     }
 
     fun currentEventId(tabId: String): Long = lifecycleByTab[tabId]?.lastEventId ?: 0L
+
+    fun isActive(tabId: String): Boolean {
+        val phase = lifecycleByTab[tabId]?.state?.phase ?: return false
+        return phase == NavigationPhase.Activated || phase == NavigationPhase.EngineLoading
+    }
 
     fun currentState(tabId: String): NavigationFeedbackState? = lifecycleByTab[tabId]?.state?.normalized()
 
