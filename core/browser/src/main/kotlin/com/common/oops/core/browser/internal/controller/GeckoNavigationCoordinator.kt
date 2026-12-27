@@ -525,7 +525,7 @@ internal class GeckoNavigationCoordinator(
     }
 
     fun onProgressChanged(tabId: String, progress: Int) {
-        if (progress in 1..99) {
+        if (progress > 0) {
             cancelActivationWatchdog(tabId)
         }
         stateHolder.progressPublisher.onProgressChange(tabId, progress) {

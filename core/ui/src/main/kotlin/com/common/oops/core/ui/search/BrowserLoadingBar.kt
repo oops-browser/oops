@@ -36,7 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
@@ -187,23 +187,25 @@ fun BrowserLoadingBar(
                 .fillMaxWidth()
                 .height(LoadingBarHeight)
                 .clipToBounds()
-                .drawBehind {
+                .drawWithCache {
                     val brush = Brush.horizontalGradient(colors = gradientColors)
-                    val strokePx = size.height
-                    val halfStroke = strokePx * 0.5f
-                    val cy = size.height * 0.5f
-                    val fraction = progressFraction.value.coerceIn(0f, 1f)
-                    if (size.width <= 0f || strokePx <= 0f || fraction <= 0f) return@drawBehind
-                    val startX = halfStroke
-                    val endX = (size.width * fraction - halfStroke).coerceAtLeast(startX)
-                    if (endX > startX) {
-                        drawLine(
-                            brush = brush,
-                            start = Offset(startX, cy),
-                            end = Offset(endX, cy),
-                            strokeWidth = strokePx,
-                            cap = StrokeCap.Round,
-                        )
+                    onDrawBehind {
+                        val strokePx = size.height
+                        val halfStroke = strokePx * 0.5f
+                        val cy = size.height * 0.5f
+                        val fraction = progressFraction.value.coerceIn(0f, 1f)
+                        if (size.width <= 0f || strokePx <= 0f || fraction <= 0f) return@onDrawBehind
+                        val startX = halfStroke
+                        val endX = (size.width * fraction - halfStroke).coerceAtLeast(startX)
+                        if (endX > startX) {
+                            drawLine(
+                                brush = brush,
+                                start = Offset(startX, cy),
+                                end = Offset(endX, cy),
+                                strokeWidth = strokePx,
+                                cap = StrokeCap.Round,
+                            )
+                        }
                     }
                 },
         )
